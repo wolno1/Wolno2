@@ -281,3 +281,29 @@ window.notebookEntries.push(
     description: 'Ever since I met Pinky I KNEW I wanted a commission Pinky and I FINALLY got to at LaConve 2026. As you can see, the result is BEAUTIFUL'
   }
 );
+
+window.notebookEntries.push(
+  {
+    id: 'birb', image: 'Birb.png', dimensions: '3438 × 5040 px',
+    artist: 'Birb', date: '2026-11-27', characters: ['Inu'],
+    socials: [
+      { label: 'Twitter / X', url: 'https://x.com/starbirb' },
+      { label: 'Bluesky', url: 'https://bsky.app/profile/starbirb.bsky.social' },
+      { label: 'Tumblr', url: 'https://www.tumblr.com/starbirbz' },
+      { label: 'Instagram', url: 'https://www.instagram.com/starbirbz/' },
+      { label: 'Newgrounds', url: 'https://starbirbz.newgrounds.com' }
+    ],
+    description: 'Beautiful art I got from Birb for my birthday! Inu looks AMAZING in his style!'
+  },
+  {
+    id: 'gato', image: 'Gato.png', dimensions: '3438 × 5052 px',
+    artist: 'Gaturo', date: '2026-11-27', characters: ['Inu'],
+    socials: [
+      { label: 'Tumblr', url: 'https://gatodelfuturo.tumblr.com' },
+      { label: 'Twitter / X', url: 'https://x.com/GatodelFuturo' },
+      { label: 'Instagram', url: 'https://www.instagram.com/gato_del_futuro/' },
+      { label: 'Newgrounds', url: 'https://gatodelfuturo.newgrounds.com' }
+    ],
+    description: "Beautiful art I got from Gaturo for my birthday! I really love how he chibi'd Inu, isn't she so cute!"
+  }
+);
