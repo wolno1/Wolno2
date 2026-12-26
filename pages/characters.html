@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
@@ -36,13 +36,11 @@
 </head>
 <body>
 	<!-- ===== SITE NAVIGATION ===== -->
-	<div data-component="navigation">
-		<!-- Navigation will be loaded here -->
-	</div>
+	<div data-component="navigation"></div>
 
 	<!-- ===== MAIN CONTENT ===== -->
 	<main class="main-content characters-page" id="mainContent">
-		<section class="characters-hero">
+		<section class="window page-intro characters-hero">
 			<div class="container hero-content">
 				<h1 class="characters-title">Characters</h1>
 				<p class="characters-subtitle">Browse every familiar face from my comics and jump to their wiki pages.</p>
@@ -52,9 +50,9 @@
 		<section class="characters-content">
 			<div class="container">
 				<!-- Inu-sual Feelings Cast -->
-				<article class="comic-character-block inusual-block" aria-labelledby="inusualTitle">
+				<article class="window comic-character-block inusual-block" aria-labelledby="inusualTitle">
 					<header class="comic-header">
-						<h2 id="inusualTitle" class="sr-only">Inu-sual Feelings characters</h2>
+						<h2 id="inusualTitle" class="window-head">Inu-sual Feelings</h2>
 					</header>
 
 					<div class="inusual-layout">
@@ -99,9 +97,9 @@
 				</article>
 
 				<!-- McThingies Cast -->
-				<article class="comic-character-block mcthingies-block" aria-labelledby="mcthingiesTitle">
+				<article class="window comic-character-block mcthingies-block" aria-labelledby="mcthingiesTitle">
 					<header class="comic-header">
-						<h2 id="mcthingiesTitle" class="sr-only">McThingies characters</h2>
+						<h2 id="mcthingiesTitle" class="window-head">McThingies</h2>
 					</header>
 
 					<div class="mcthingies-layout">
@@ -125,16 +123,15 @@
 	</main>
 
 	<!-- ===== FOOTER ===== -->
-	<div data-component="footer">
-		<!-- Footer will be loaded here -->
-	</div>
+	<div data-component="footer"></div>
 
 	<!-- ===== PAYSITE BUTTONS ===== -->
-	<div class="paysite-buttons">
-		<!-- Paysite buttons will be loaded here -->
-	</div>
+	<div class="paysite-buttons"></div>
 
 	<!-- Scripts -->
-	<script src="../scripts/load-components.js"></script>
+	<script src="../scripts/components/navigation.js" defer></script>
+	<script src="../scripts/components/cursor.js" defer></script>
+	<script src="../scripts/components/footer.js" defer></script>
+	<script src="../scripts/components/paysites.js" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 (function () {
     const BEST_TAG = 'Best works';
@@ -32,7 +32,7 @@
             !filterToggle || !filterPanel || !mobileCount || !lightbox) return;
 
         const state = {
-            items: buildItems(Array.isArray(window.portfolioItems) ? window.portfolioItems : []),
+            items: galleryData.portfolioItems(),
             visibleItems: [],
             mode: 'best',
             selectedTags: new Set(),
@@ -59,29 +59,6 @@
         setupLightbox(lightbox, state);
         render();
     });
-
-    function buildItems(rawItems) {
-        const formatter = new Intl.DateTimeFormat('en-US', {
-            month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC'
-        });
-
-        return rawItems.map((item, sourceIndex) => {
-            const dateValue = /^\d{4}-\d{2}-\d{2}$/.test(item.date || '')
-                ? Date.parse(`${item.date}T00:00:00Z`)
-                : 0;
-            return {
-                ...item,
-                sourceIndex,
-                dateValue,
-                displayDate: dateValue ? formatter.format(new Date(dateValue)) : 'Date to edit',
-                src: encodeURI(`../assets/images/portfolio/${item.file}`),
-                thumbnailSrc: encodeURI(`../assets/images/portfolio-thumbnails/${item.file.split('/').pop().replace(/\.[^.]+$/, '.jpg')}`),
-                alt: item.alt || `Portfolio artwork from ${item.date || 'an unknown date'}`,
-                description: item.description || 'Description to edit.',
-                tags: Array.isArray(item.tags) ? item.tags : []
-            };
-        }).sort((a, b) => b.dateValue - a.dateValue || a.sourceIndex - b.sourceIndex);
-    }
 
     function renderFilterOptions(container, state, onChange) {
         FILTER_TAGS.forEach((tag) => {
@@ -125,7 +102,7 @@
             group.setAttribute('aria-labelledby', `portfolio-year-${year}`);
 
             const heading = document.createElement('h2');
-            heading.className = 'portfolio-year-heading';
+            heading.className = 'window-head portfolio-year-heading';
             heading.id = `portfolio-year-${year}`;
             heading.textContent = year;
 
@@ -181,7 +158,7 @@
         });
 
         window.addEventListener('resize', () => {
-            if (window.innerWidth > 767) close();
+            if (window.innerWidth > 800) close();
         });
     }
 
@@ -190,7 +167,7 @@
         years.forEach((entries, year) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'year-jump-button';
+            button.className = 'aero-button year-jump-button';
             button.textContent = year;
             button.setAttribute('aria-label', `Jump to ${year}, ${entries.length} artworks`);
             button.addEventListener('click', () => {

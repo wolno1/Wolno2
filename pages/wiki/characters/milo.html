@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../../../styles/components/navigation.css">
     <link rel="stylesheet" href="../../../styles/components/footer.css">
     <link rel="stylesheet" href="../../../styles/components/paysites.css">
+    <link rel="stylesheet" href="../../../styles/components/lightbox.css">
     <link rel="stylesheet" href="../../../styles/pages/wiki-character.css">
 
     <meta name="description" content="Character wiki entry for Wolno, the main protagonist of Inu-sual Feelings.">
@@ -21,10 +22,10 @@
 
     <main class="main-content wiki-page">
         <div class="container">
-            <div class="content-container wiki-layout">
+            <div class="wiki-layout">
                 <article class="wiki-article">
                     <header class="wiki-header">
-                        <h1 class="wiki-title">Wolno</h1>
+                        <h1 class="wiki-title page-title">Wolno</h1>
                         <p class="wiki-subtitle">Protagonist · Inu-sual Feelings</p>
                         <div class="wiki-summary">
                             <p class="wiki-paragraph">Wolno is a male red fox and the central character of <em>Inu-sual Feelings</em>. He is an ordinary student at Tailspin High School and shares a close friendship with <a href="roxanne.html">Roxanne</a> and <a href="skye.html">Skye</a>. Though he usually blends into the background, his routine changes after developing a strong crush on his classmate <a href="inu.html">Inu</a>.</p>
@@ -188,18 +189,21 @@
 
     <!-- Gallery Lightbox -->
     <div class="wiki-lightbox" id="wikiLightbox" aria-hidden="true" role="dialog" aria-modal="true">
-        <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
-        <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous image">&#10094;</button>
+        <button class="aero-button lightbox-close" type="button" aria-label="Close">&times;</button>
+        <button class="aero-button lightbox-nav lightbox-prev" type="button" aria-label="Previous image">&#10094;</button>
         <figure class="lightbox-figure">
             <img id="lightboxImage" src="" alt="" loading="eager">
             <figcaption class="lightbox-caption">
                 <p class="lightbox-description" id="lightboxDescription"></p>
             </figcaption>
         </figure>
-        <button class="lightbox-nav lightbox-next" type="button" aria-label="Next image">&#10095;</button>
+        <button class="aero-button lightbox-nav lightbox-next" type="button" aria-label="Next image">&#10095;</button>
     </div>
 
-    <script src="../../../scripts/load-components.js"></script>
-    <script src="../../../scripts/pages/wiki-gallery.js"></script>
+    <script src="../../../scripts/components/navigation.js" defer></script>
+    <script src="../../../scripts/components/cursor.js" defer></script>
+    <script src="../../../scripts/components/footer.js" defer></script>
+    <script src="../../../scripts/components/paysites.js" defer></script>
+    <script src="../../../scripts/pages/wiki-gallery.js" defer></script>
 </body>
 </html>

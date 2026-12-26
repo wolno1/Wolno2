@@ -1,0 +1,138 @@
+﻿.layout {
+  display: grid;
+  grid-template-columns: clamp(215px, 19vw, 320px) minmax(0, 1fr);
+  align-items: start;
+  padding: 12px;
+  gap: 12px;
+}
+.home-sidebar, .home-content { display: grid; gap: 12px; min-width: 0; }
+.profile img {
+  width: 100%;
+  height: 126px;
+  padding: 15px;
+  object-fit: contain;
+  background: radial-gradient(ellipse at center, #660858, #100e17 75%);
+  border: 1px solid var(--line);
+}
+.profile .window-body h2 { font-size: 16px; margin: 9px 0 4px; }
+.profile p, .links { font-size: 12px; }
+.links a { display: block; padding: 6px 0; border-bottom: 1px dotted #555; }
+.links a:last-child { border: 0; }
+.decorations { min-width: 0; }
+.decorations h2 { font: inherit; }
+.stamp-toggle {
+  margin-left: auto;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  color: #15121e;
+  background: var(--silver);
+  line-height: 17px;
+}
+.stamp-toggle:hover { background: var(--aero-pink); }
+.stamps { overflow: hidden; padding-inline: 0; }
+.stamp-track {
+  width: max-content;
+  display: flex;
+  animation: scroll-stamps 14s linear infinite;
+}
+.stamp-track.paused { animation-play-state: paused; }
+.stamp-row { display: flex; gap: 6px; padding-right: 6px; }
+.stamp-row img { flex: none; }
+@keyframes scroll-stamps {
+  to { transform: translateX(-50%); }
+}
+.about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px;
+  background: radial-gradient(ellipse at right, #460c42, transparent 48%);
+}
+.about h3 {
+  margin: 0;
+  font: italic 900 28px/1.1 Arial, sans-serif;
+  letter-spacing: -.04em;
+}
+.about p { max-width: 510px; margin: 8px 0 12px; }
+.about img { width: 112px; flex-shrink: 0; }
+.cast {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+.cast img {
+  width: 100%;
+  aspect-ratio: 1.3;
+  max-height: 160px;
+  object-fit: cover;
+  border: 1px solid #a4a0b3;
+  margin-bottom: 4px;
+}
+.cast a:hover img { border-color: var(--pink); }
+.wiki { text-align: center; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 12px; }
+.filters a { margin-left: auto; font-size: 12px; }
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.art {
+  align-self: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: white;
+  font-weight: normal;
+  text-shadow: none;
+  text-align: left;
+}
+.art:hover { background: transparent; color: #ff88ef; }
+.art img { object-position: center; }
+.art img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid #a4a0b3;
+  margin-bottom: 5px;
+}
+.art:hover img { border-color: var(--pink); }
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.preview { display: flex; align-items: center; gap: 15px; }
+.preview img { width: 90px; border: 1px solid #bab7c4; }
+.preview p { margin-bottom: 14px; }
+dialog { padding: 12px; border: 1px solid #888; background: #17171e; max-width: 94vw; }
+dialog::backdrop { background: #000e; }
+dialog img { max-height: 76vh; max-width: 86vw; object-fit: contain; margin: 0 auto; }
+dialog form { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 12px; }
+@media (max-width: 815px) {
+  .layout { grid-template-columns: 165px minmax(0, 1fr); }
+  .bottom-grid { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+}
+@media (max-width: 640px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 8px; }
+  .home-sidebar { order: 1; grid-template-columns: 1fr 1fr; }
+  .filters a { margin: 0; }
+  .filters button { padding: 8px; }
+  .profile img { height: 80px; }
+  .about { gap: 8px; padding: 14px; }
+  .about h3 { font-size: 24px; }
+  .about img { width: 72px; }
+  .decorations { grid-column: 1 / -1; }
+  .gallery { gap: 9px; }
+  .window-body { padding: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about img, .stamp-toggle, .stamp-row[aria-hidden] { display: none; }
+  .stamp-track { animation: none; width: 100%; }
+  .stamp-row { flex-wrap: wrap; justify-content: center; padding: 0 6px; }
+}

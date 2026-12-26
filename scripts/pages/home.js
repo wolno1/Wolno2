@@ -1,0 +1,70 @@
+﻿'use strict';
+
+const stampTrack = document.querySelector('.stamp-track');
+const stampToggle = document.querySelector('.stamp-toggle');
+const repeatedStamps = stampTrack.firstElementChild.cloneNode(true);
+repeatedStamps.setAttribute('aria-hidden', 'true');
+stampTrack.append(repeatedStamps);
+
+stampToggle.addEventListener('click', () => {
+  const paused = stampTrack.classList.toggle('paused');
+  stampToggle.textContent = paused ? '▶' : 'Ⅱ';
+  stampToggle.setAttribute('aria-label', paused ? 'Play web stamps' : 'Pause web stamps');
+});
+
+const filters = document.querySelectorAll('[data-filter]');
+const gallery = document.querySelector('.gallery');
+const works = galleryData.portfolioItems();
+const viewer = document.querySelector('dialog');
+const fullImage = viewer.querySelector('img');
+const title = document.getElementById('art-title');
+
+function showRecentWorks(filter) {
+  const tag = filter.dataset.filter;
+  const recent = works.filter(work => tag === 'all' || work.tags.includes(tag)).slice(0, 6);
+  filters.forEach(item => item.setAttribute('aria-pressed', String(item === filter)));
+  gallery.replaceChildren();
+
+  for (const work of recent) {
+    const button = document.createElement('button');
+    button.className = 'art';
+    button.type = 'button';
+    const description = document.createElement('template');
+    description.innerHTML = work.descriptionHtml || '';
+    const caption = work.title || description.content.textContent.split(', ArtFight')[0].trim()
+      || work.displayDate;
+    const image = document.createElement('img');
+    image.src = work.thumbnailSrc;
+    image.alt = '';
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = work.src;
+    };
+    button.append(image, caption);
+    button.addEventListener('click', () => {
+      title.textContent = caption;
+      fullImage.alt = work.alt;
+      fullImage.src = work.src;
+      viewer.showModal();
+    });
+    gallery.append(button);
+  }
+}
+
+filters.forEach(filter => filter.addEventListener('click', () => showRecentWorks(filter)));
+showRecentWorks(filters[0]);
+
+const latest = galleryData.notebookEntries()[0];
+if (latest) {
+  const preview = document.querySelector('.notebook-preview');
+  const image = preview.querySelector('img');
+  image.alt = 'Drawing by ' + latest.artist;
+  image.src = galleryData.notebookThumbnail(latest);
+  image.hidden = false;
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = 'assets/images/notebook/' + encodeURIComponent(latest.image);
+  };
+  preview.querySelector('p').textContent += ' This drawing is by ' + latest.artist + '.';
+  preview.querySelector('a').href = 'pages/notebook.html?drawing=' + encodeURIComponent(latest.id);
+}

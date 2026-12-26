@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
@@ -27,7 +27,7 @@
 	<!-- ===== MAIN CONTENT ===== -->
 	<main class="main-content" id="mainContent">
 		<section class="comic-reader" id="comicReader">
-			<header class="reader-header">
+			<header class="window reader-header">
 				<div class="reader-top">
 					<a class="reader-back" href="comics.html" aria-label="Back to comics overview">&larr; Back to comics</a>
 					<h1 class="reader-title" id="readerTitle">Comic reader</h1>
@@ -40,7 +40,7 @@
 						<select id="comicSelect" name="comic" aria-label="Select comic"></select>
 					</div>
 					<div class="control-group">
-						<label for="chapterSelect">Capítulo</label>
+						<label for="chapterSelect">Chapter</label>
 						<select id="chapterSelect" name="chapter" aria-label="Select chapter"></select>
 					</div>
 					<div class="control-group">
@@ -68,8 +68,11 @@
 	<div class="paysite-buttons"></div>
 
 	<!-- Scripts -->
-	<script src="../scripts/load-components.js"></script>
-	<script src="../scripts/comics-config.js"></script>
-	<script src="../scripts/components/comic-reader.js"></script>
+	<script src="../scripts/components/navigation.js" defer></script>
+	<script src="../scripts/components/cursor.js" defer></script>
+	<script src="../scripts/components/footer.js" defer></script>
+	<script src="../scripts/components/paysites.js" defer></script>
+	<script src="../scripts/data/comics-config.js" defer></script>
+	<script src="../scripts/components/comic-reader.js" defer></script>
 </body>
 </html>

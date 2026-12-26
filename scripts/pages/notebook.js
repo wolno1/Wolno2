@@ -1,14 +1,9 @@
-'use strict';
+﻿'use strict';
 (function () {
   const PATH = '../assets/images/notebook/';
   const DISPLAY_PATH = `${PATH}optimized/`;
-  const THUMBNAIL_PATH = `${PATH}thumbnails/`;
   const VARIANT_VERSION = '3';
-  const entries = (window.notebookEntries || []).map((e, order) => ({...e, order})).sort((a,b) => {
-    if (!a.date && !b.date) return a.order-b.order;
-    if (!a.date) return 1; if (!b.date) return -1;
-    return b.date.localeCompare(a.date);
-  });
+  const entries = galleryData.notebookEntries();
   let current = 0, lastFocus = null, artworkRequest = 0;
   let turnRequest = 0, turning = false, finishTurn = null;
   const artworkCache = new Map();
@@ -20,7 +15,7 @@
     entries.forEach((entry,index) => {
       const button = document.createElement('button');
       button.type='button'; button.className='notebook-index-card';
-      const img=document.createElement('img'); img.src=variantSource(entry,'thumbnail'); img.alt=''; img.loading='lazy';
+      const img=document.createElement('img'); img.src=galleryData.notebookThumbnail(entry); img.alt=''; img.loading='lazy';
       img.onerror=()=>{img.onerror=null;img.src=artworkSource(entry.image);};
       const artist=document.createElement('span'); artist.textContent=entry.artist;
       const characters=document.createElement('small'); characters.textContent=entry.characters.join(', ');
@@ -76,7 +71,7 @@
     const request=++turnRequest, book=$('notebookBook'), pages=$('notebookPages');
     book.setAttribute('aria-busy','true');
     // Keep the current spread intact until the next photograph is decoded.
-    try{await loadArtwork(variantSource(entries[next],'display'));}
+    try{await loadArtwork(displaySource(entries[next]));}
     catch(error){if(request===turnRequest){cancelTurn();render(next);}return;}
     if(request!==turnRequest)return;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){cancelTurn();render(next);return;}
@@ -127,7 +122,7 @@
     $('entryArtist').textContent=e.artist; $('entryDate').textContent=formatDate(e.date);
     $('entryCharacters').textContent=e.characters.join(', ');
     $('entryDescription').textContent=e.description||''; renderSocials(e.socials);
-    const src=variantSource(e,'display'), alt=`Drawing of ${e.characters.join(', ')} by ${e.artist}`;
+    const src=displaySource(e), alt=`Drawing of ${e.characters.join(', ')} by ${e.artist}`;
     const originalSrc=artworkSource(e.image), downloadButton=$('notebookDownloadButton');
     downloadButton.href=originalSrc;
     downloadButton.setAttribute('aria-label',`Open the full-size drawing by ${e.artist}`);
@@ -177,12 +172,11 @@
     if(entries.length<2)return;
     [-1,1].forEach(offset=>{
       const neighbor=entries[(index+offset+entries.length)%entries.length];
-      loadArtwork(variantSource(neighbor,'display')).catch(()=>{});
+      loadArtwork(displaySource(neighbor)).catch(()=>{});
     });
   }
-  function variantSource(entry,variant){
-    const directory=variant==='thumbnail'?THUMBNAIL_PATH:DISPLAY_PATH;
-    return `${directory}${encodeURIComponent(entry.id)}.jpg?v=${VARIANT_VERSION}`;
+  function displaySource(entry){
+    return `${DISPLAY_PATH}${encodeURIComponent(entry.id)}.jpg?v=${VARIANT_VERSION}`;
   }
   function artworkSource(image){return encodeURI(PATH+image);}
   function sizePhotoMount(){

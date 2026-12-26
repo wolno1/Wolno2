@@ -16,14 +16,14 @@
     <div data-component="navigation"></div>
 
     <main class="main-content notebook-page">
-        <header class="notebook-header">
+        <header class="window notebook-header">
             <p class="notebook-kicker">A lovingly kept collection</p>
             <h1>The Notebook</h1>
             <p>Traditional drawings of my characters, made by wonderful artists.</p>
         </header>
 
         <section class="notebook-shell" aria-label="Guest artwork notebook">
-            <div class="notebook-toolbar">
+            <div class="window notebook-toolbar">
                 <div class="notebook-toolbar-actions">
                     <button class="notebook-index-toggle" id="notebookIndexToggle" type="button" aria-expanded="false" aria-controls="notebookIndex">Browse all drawings</button>
                     <button class="notebook-share-button" id="notebookShareButton" type="button">Copy share link</button>
@@ -83,8 +83,12 @@
 
     <div data-component="footer"></div>
     <div class="paysite-buttons"></div>
-    <script src="../scripts/load-components.js" defer></script>
+    <script src="../scripts/components/navigation.js" defer></script>
+    <script src="../scripts/components/cursor.js" defer></script>
+    <script src="../scripts/components/footer.js" defer></script>
+    <script src="../scripts/components/paysites.js" defer></script>
     <script src="../scripts/data/notebook-data.js" defer></script>
+    <script src="../scripts/gallery.js" defer></script>
     <script src="../scripts/pages/notebook.js" defer></script>
 </body>
 </html>

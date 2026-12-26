@@ -198,3 +198,30 @@
   .page-turn-face:after{animation:none}
   .notebook-photo-mount,.notebook-art-button:after{transition:none}
 }
+
+.notebook-header { text-align: left; padding: 18px; margin: 0 auto 12px; max-width: 1180px; }
+.notebook-header h1 { font: italic 900 34px/1.1 Arial, sans-serif; color: white; text-shadow: none; }
+.notebook-header p { margin: 6px 0 0; }
+.notebook-kicker { display: none; }
+.notebook-shell { width: min(1180px, 100%); }
+.notebook-toolbar { padding: 12px; }
+.notebook-toolbar button, .notebook-toolbar a {
+  background: var(--silver);
+  color: #15121e;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-weight: bold;
+  font-size: 12px;
+  border: 1px solid #15121e;
+}
+.notebook-toolbar button:hover, .notebook-toolbar a:hover {
+  background: var(--aero-pink);
+  transform: none;
+}
+.notebook-index { border: 1px solid var(--line); border-radius: 0; background: #1b1b22; }
+.notebook-index-card { border-radius: 0; }
+.notebook-count { color: white; }
+@media (max-width: 640px) {
+  .notebook-toolbar { flex-wrap: wrap; }
+  .notebook-header h1 { font-size: 26px; }
+}
