@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function active(uid) {
+      return owner(uid) && get(/databases/$(database)/documents/user/$(uid)).data.baneado == false;
+    }
+
+    function validProfile() {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['nombreUsuario', 'foto'])
+        && data.nombreUsuario is string && data.nombreUsuario.size() <= 32
+        && data.nombreUsuario.matches('.*[^\\s].*')
+        && data.foto is string
+        && data.foto.matches('(abigail[2-4]?|chloe[2-6]?|inu[2-6]?|laika[2-7]?|milo2?|roxanne[2-4]?|skye[2-3]?)');
+    }
+
+    match /user/{uid} {
+      allow get: if owner(uid);
+      allow create: if owner(uid)
+        && request.resource.data.keys().hasOnly(['userId', 'creado', 'baneado', 'motivoBaneo'])
+        && request.resource.data.userId == uid
+        && request.resource.data.creado == request.time
+        && request.resource.data.baneado == false
+        && request.resource.data.motivoBaneo == '';
+    }
+
+    match /perfiles/{uid} {
+      allow get: if true;
+      allow create: if owner(uid) && validProfile()
+        && getAfter(/databases/$(database)/documents/user/$(uid)).data.baneado == false;
+      allow update: if active(uid) && validProfile();
+    }
+
+    function validSection(section) {
+      return section.matches('wiki:personaje:(abigail|chloe|inu|laika|milo|roxanne|skye)')
+        || section.matches('wiki:comic:(hope|inusual-feelings|mcthingies)')
+        || section.matches('comic:(hope|inusual-feelings):(all|ch[1-3])')
+        || section.matches('comic:mcthingies:(all|ch[1-4])');
+    }
+
+    function validText(text) {
+      return text is string && text.size() <= 2000 && text.matches('(?s).*[^\\s].*');
+    }
+
+    match /comentario/{id} {
+      allow read: if true;
+      allow create: if active(request.resource.data.userId)
+        && exists(/databases/$(database)/documents/perfiles/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['userId', 'comentario', 'fecha', 'seccionId', 'respuesta'])
+        && request.resource.data.fecha == request.time
+        && validSection(request.resource.data.seccionId)
+        && validText(request.resource.data.comentario)
+        && request.resource.data.respuesta is string
+        && (request.resource.data.respuesta == '' ||
+            (request.resource.data.respuesta.matches('[a-zA-Z0-9]{20}')
+             && get(/databases/$(database)/documents/comentario/$(request.resource.data.respuesta)).data.seccionId
+                == request.resource.data.seccionId));
+      allow update: if active(resource.data.userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comentario', 'editado'])
+        && request.resource.data.editado == request.time
+        && validText(request.resource.data.comentario);
+    }
+  }
+}

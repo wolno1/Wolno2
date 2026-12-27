@@ -1,0 +1,88 @@
+.account { max-width: 440px; margin-inline: auto; }
+.account .window-body, .account form, .discussion form {
+  display: grid;
+  gap: 12px;
+}
+.account label, .discussion label { display: grid; gap: 5px; }
+.account input, .account select, .discussion textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  background: #101014;
+  border: 1px solid var(--line);
+  color: inherit;
+  font: inherit;
+}
+.account .guest, .comment-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.account .avatar { width: 92px; height: 92px; object-fit: contain; margin: auto; }
+.portrait-picker {
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+.portrait-picker legend { padding-inline: 5px; }
+.portrait-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+.portrait-tabs button { padding: 4px 8px; }
+.portrait-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 7px;
+  margin-block: 10px;
+}
+.portrait-grid label { position: relative; cursor: pointer; }
+.portrait-grid input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.portrait-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #101014;
+  border: 2px solid var(--line);
+}
+.portrait-grid input:checked + img { border-color: var(--pink); background: #460c42; }
+.portrait-grid input:focus-visible + img { outline: 2px solid white; outline-offset: 2px; }
+.portrait-grid label:hover img { border-color: #ff88ef; }
+.account summary { cursor: pointer; color: #ff88ef; font-weight: bold; }
+.change-portrait[open] summary { margin-bottom: 10px; }
+.home-account {
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  grid-column: 1 / -1;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.home-account form, .home-account .window-body, .signed-in { gap: 8px; }
+.signed-in { display: grid; min-width: 0; }
+.account-summary { display: flex; gap: 8px; align-items: center; }
+.account-summary .avatar { width: 48px; height: 48px; margin: 0; }
+.notifications summary span:not(:empty) {
+  padding: 1px 6px;
+  border-radius: 10px;
+  background: var(--aero-pink);
+  color: #19001b;
+}
+.notification-list { max-height: 170px; overflow-y: auto; margin-top: 6px; }
+.notification-list a { display: block; padding: 5px 0; border-top: 1px dotted var(--line); }
+.account-email, .discussion { overflow-wrap: anywhere; }
+.discussion { margin-top: 12px; }
+.discussion textarea { resize: vertical; }
+.discussion .window-body { display: grid; gap: 12px; }
+.comment-list { display: grid; gap: 10px; }
+.comment {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px;
+  background: #111116;
+  border: 1px solid var(--line);
+}
+.comment .avatar { width: 44px; height: 44px; object-fit: contain; }
+.comment.no-avatar { grid-template-columns: minmax(0, 1fr); }
+.comment:target { border-color: var(--pink); }
+.comment time, .comment .reply-to { color: var(--text-muted); font-size: 12px; }
+.comment time { display: block; }
+.comment .message { white-space: pre-wrap; margin-block: 6px; }
+.comment .comment-actions button { padding: 3px 8px; }
+.comment .reply-to { display: block; margin-top: 4px; }
+.discussion [role="status"]:empty, .account [role="status"]:empty { display: none; }

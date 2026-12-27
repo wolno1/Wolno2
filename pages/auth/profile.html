@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account | Wolno</title>
+  <link rel="icon" href="../../assets/images/site/icon.jpg">
+  <link rel="stylesheet" href="../../styles/global.css">
+  <link rel="stylesheet" href="../../styles/components/navigation.css">
+  <link rel="stylesheet" href="../../styles/components/footer.css">
+  <link rel="stylesheet" href="../../styles/components/community.css">
+</head>
+<body>
+  <div data-component="navigation"></div>
+  <main class="main-content">
+    <section class="account window" data-account="profile">
+      <h1 class="window-head">My account</h1>
+      <div class="window-body">
+        <div class="guest" hidden>
+          <a href="login" class="cta">Log in</a>
+          <a href="register">Create an account</a>
+        </div>
+        <form method="post" hidden>
+          <p class="account-email"></p>
+          <img class="avatar" alt="Profile picture">
+          <label>Display name<input name="username" required maxlength="32" autocomplete="nickname"></label>
+          <details class="change-portrait">
+            <summary>Change profile picture</summary>
+            <fieldset class="portrait-picker">
+              <legend>Choose your profile picture</legend>
+            </fieldset>
+          </details>
+          <button type="submit" class="cta" disabled>Save profile</button>
+        </form>
+        <button class="aero-button logout" type="button" hidden>Log out</button>
+        <p role="status">Connecting…</p>
+      </div>
+    </section>
+  </main>
+  <div data-component="footer"></div>
+  <script src="../../scripts/components/navigation.js" defer></script>
+  <script src="../../scripts/components/external-links.js" defer></script>
+  <script src="../../scripts/components/cursor.js" defer></script>
+  <script src="../../scripts/components/footer.js" defer></script>
+  <script src="../../scripts/components/community.js" defer></script>
+</body>
+</html>

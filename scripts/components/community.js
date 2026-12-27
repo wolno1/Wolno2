@@ -1,0 +1,573 @@
+'use strict';
+
+(function () {
+  const root = new URL('../../', document.currentScript.src);
+  const account = document.querySelector('[data-account]');
+  const discussion = document.querySelector('[data-comments]');
+  const collections = { Inu: 6, Milo: 2, Abigail: 4, Chloe: 6, Laika: 7, Roxanne: 4, Skye: 3 };
+  const portraits = Object.entries(collections).flatMap(([character, count]) =>
+    Array.from({ length: count }, (_, index) => character.toLowerCase() + (index ? index + 1 : ''))
+  );
+  const sdk = 'https://www.gstatic.com/firebasejs/13.5.1/';
+  const config = {
+    apiKey: 'AIzaSyCCrqVgcHX27jwdGO_CWDilexxN-4q7Q9Q',
+    authDomain: 'wolno-ee25d.firebaseapp.com',
+    projectId: 'wolno-ee25d',
+    appId: '1:394350721353:web:210ca6a661671a6ba0c298'
+  };
+
+  function portrait(id) {
+    return portraits.includes(id) ? new URL('assets/images/portraits/' + id + '.png', root) : null;
+  }
+
+  function setAvatar(image, id) {
+    const url = portrait(id);
+    if (url) image.src = url;
+    else image.removeAttribute('src');
+    image.hidden = !url;
+  }
+
+  function setupPortraitPicker(form, selected) {
+    const picker = form.querySelector('.portrait-picker');
+    const preview = form.querySelector('.avatar');
+    const tabs = document.createElement('div');
+    tabs.className = 'portrait-tabs';
+    const choices = document.createElement('div');
+    choices.className = 'portrait-grid';
+    const title = document.createElement('p');
+    title.setAttribute('aria-live', 'polite');
+    picker.replaceChildren(picker.querySelector('legend'), tabs, choices, title);
+    const groups = Object.keys(collections);
+    const current = groups.find(character => selected?.startsWith(character.toLowerCase())) || groups[0];
+    function select(id) {
+      selected = id;
+      title.textContent = id ? 'Selected: ' + id : 'Select a portrait to continue.';
+      if (preview) setAvatar(preview, id);
+    }
+    function showGroup(character) {
+      for (const tab of tabs.children) {
+        tab.setAttribute('aria-pressed', String(tab.textContent === character));
+      }
+      for (const label of choices.children) {
+        label.hidden = label.dataset.character !== character;
+      }
+    }
+    for (const character of groups) {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'aero-button';
+      tab.textContent = character;
+      tab.onclick = () => showGroup(character);
+      tabs.append(tab);
+      for (let n = 1; n <= collections[character]; n++) {
+        const id = character.toLowerCase() + (n === 1 ? '' : n);
+        const label = document.createElement('label');
+        label.dataset.character = character;
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'portrait';
+        radio.value = id;
+        radio.checked = id === selected;
+        radio.onchange = () => select(id);
+        const image = document.createElement('img');
+        image.src = portrait(id);
+        image.alt = character + ' ' + n;
+        label.append(radio, image);
+        choices.append(label);
+      }
+    }
+    select(portraits.includes(selected) ? selected : '');
+    showGroup(current);
+  }
+
+  function accountUrl(page) {
+    const url = new URL('pages/auth/' + page, root);
+    const from = discussion ? location.pathname + location.search + '#comments'
+      : new URLSearchParams(location.search).get('from');
+    if (from) url.searchParams.set('from', from);
+    return url;
+  }
+
+  function returnToDiscussion() {
+    const from = new URLSearchParams(location.search).get('from');
+    if (!from?.startsWith('/pages/')) return false;
+    const url = new URL(from, root);
+    if (url.origin !== location.origin || !/^\/pages\/(reader|wiki\/(characters|comics)\/[a-z-]+)$/.test(url.pathname)) {
+      return false;
+    }
+    location.replace(url);
+    return true;
+  }
+
+  function errorMessage(error) {
+    const messages = {
+      'auth/email-already-in-use': 'This email already has an account. Try logging in.',
+      'auth/invalid-credential': 'Check your email and password.',
+      'auth/weak-password': 'Choose a stronger password.',
+      'auth/too-many-requests': 'Too many attempts. Please try again later.',
+      'permission-denied': 'You do not have permission to do that. Check your account status.'
+    };
+    return messages[error.code] || 'Could not complete the request. Please try again.';
+  }
+
+  async function start() {
+    if (location.protocol === 'file:') throw new Error('HTTP required');
+    const [app, auth, store] = await Promise.all([
+      import(sdk + 'firebase-app.js'), import(sdk + 'firebase-auth.js'), import(sdk + 'firebase-firestore.js')
+    ]);
+    const firebase = app.initializeApp(config);
+    const session = auth.getAuth(firebase);
+    const db = store.getFirestore(firebase);
+    const profile = uid => store.doc(db, 'perfiles', uid);
+    const user = uid => store.doc(db, 'user', uid);
+
+    async function saveProfile(uid, name, photo) {
+      const batch = store.writeBatch(db);
+      if (!(await store.getDoc(user(uid))).exists()) {
+        batch.set(user(uid), {
+          userId: uid, creado: store.serverTimestamp(), baneado: false, motivoBaneo: ''
+        });
+      }
+      batch.set(profile(uid), { nombreUsuario: name, foto: photo });
+      await batch.commit();
+    }
+
+    if (account) {
+      setupAccount(auth, session, store, db, profile, user, saveProfile);
+    } else {
+      setupDiscussion(auth, session, store, db, profile, user);
+    }
+  }
+
+  function setupAccount(auth, session, store, db, profile, user, saveProfile) {
+    const page = account.dataset.account;
+    const form = account.querySelector('form');
+    const status = account.querySelector('[role="status"]');
+    const submit = form.querySelector('button');
+    let busy = false;
+    let stopNotifications;
+    for (const link of account.querySelectorAll('a[href]')) {
+      link.href = accountUrl(link.getAttribute('href'));
+    }
+
+    async function showHomeAccount(current) {
+      stopNotifications?.();
+      const panel = account.querySelector('.signed-in');
+      const details = panel.querySelector('.notifications');
+      panel.hidden = !current;
+      form.hidden = !!current;
+      submit.disabled = false;
+      details.open = false;
+      details.querySelector('span').textContent = '';
+      details.querySelector('.notification-list').replaceChildren();
+      panel.querySelector('strong').textContent = 'My account';
+      setAvatar(panel.querySelector('.avatar'), null);
+      if (!current) return;
+      try {
+        const snapshot = await store.getDoc(profile(current.uid));
+        if (session.currentUser !== current) return;
+        const info = snapshot.data();
+        panel.querySelector('strong').textContent = info?.nombreUsuario || 'My account';
+        setAvatar(panel.querySelector('.avatar'), info?.foto);
+        stopNotifications = watchReplies(store, db, current.uid, details);
+      } catch (error) {
+        status.textContent = errorMessage(error);
+      }
+    }
+
+    async function showProfile(current) {
+      const logout = account.querySelector('.logout');
+      logout.hidden = !current;
+      account.querySelector('.guest').hidden = !!current;
+      form.hidden = true;
+      if (!current) return;
+      const [publicData, privateData] = await Promise.all([
+        store.getDoc(profile(current.uid)), store.getDoc(user(current.uid))
+      ]);
+      if (session.currentUser !== current) return;
+      const details = publicData.data();
+      const banned = privateData.data()?.baneado;
+      account.querySelector('.account-email').textContent = current.email;
+      form.elements.username.value = details?.nombreUsuario || '';
+      setupPortraitPicker(form, details?.foto);
+      const change = form.querySelector('.change-portrait');
+      change.open = !portraits.includes(details?.foto);
+      form.hidden = false;
+      submit.disabled = !!banned;
+      status.textContent = banned ? 'This account is suspended.' : change.open ? 'Choose a profile picture.' : '';
+    }
+
+    auth.onAuthStateChanged(session, current => {
+      if (busy) return;
+      status.textContent = '';
+      if (page === 'home') {
+        showHomeAccount(current);
+      } else if (page === 'profile') {
+        showProfile(current).catch(error => { status.textContent = errorMessage(error); });
+      } else if (current && page !== 'password-reset') {
+        location.replace(accountUrl('profile'));
+      } else {
+        submit.disabled = false;
+      }
+    });
+
+    account.querySelector('.logout')?.addEventListener('click', async () => {
+      try {
+        await auth.signOut(session);
+      } catch (error) {
+        status.textContent = errorMessage(error);
+      }
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy || submit.disabled) return;
+      const fields = new FormData(form);
+      const name = fields.get('username')?.trim();
+      if (fields.has('username') && !name) {
+        status.textContent = 'Enter a display name.';
+        return;
+      }
+      const email = fields.get('email')?.trim();
+      const password = fields.get('password');
+      const photo = fields.get('portrait');
+      if (form.querySelector('.portrait-picker') && !portraits.includes(photo)) {
+        status.textContent = 'Choose a profile picture first.';
+        form.querySelector('.portrait-picker button').focus();
+        return;
+      }
+      busy = submit.disabled = true;
+      status.textContent = 'Please wait…';
+      try {
+        if (page === 'password-reset') {
+          await auth.sendPasswordResetEmail(session, email);
+          status.textContent = 'If this address has an account, a reset link will be sent.';
+        } else if (page === 'profile') {
+          await saveProfile(session.currentUser.uid, name, photo);
+          status.textContent = 'Profile saved!';
+          returnToDiscussion();
+        } else {
+          if (page === 'register') {
+            const result = await auth.createUserWithEmailAndPassword(session, email, password);
+            await saveProfile(result.user.uid, name, photo);
+          } else {
+            await auth.signInWithEmailAndPassword(session, email, password);
+          }
+          if (page === 'home') {
+            form.reset();
+            status.textContent = '';
+            showHomeAccount(session.currentUser);
+          } else if (!returnToDiscussion()) location.replace(accountUrl('profile'));
+        }
+      } catch (error) {
+        if (page === 'register' && session.currentUser) {
+          location.replace(accountUrl('profile'));
+        } else {
+          status.textContent = errorMessage(error);
+        }
+      } finally {
+        busy = submit.disabled = false;
+      }
+    });
+  }
+
+  function replyUrl(reply) {
+    const [type, group, id] = reply.seccionId.split(':');
+    const url = new URL('pages/reader', root);
+    if (type === 'wiki') {
+      url.pathname = new URL('pages/wiki/' + (group === 'personaje' ? 'characters' : 'comics') + '/' + id, root).pathname;
+    } else {
+      url.searchParams.set('comic', group);
+      url.searchParams.set('display', id === 'all' ? 'all' : 'chapter');
+      if (id !== 'all') url.searchParams.set('chapter', id);
+    }
+    url.hash = 'comment-' + reply.id;
+    return url;
+  }
+
+  function watchReplies(store, db, uid, details) {
+    const list = details.querySelector('.notification-list');
+    const badge = details.querySelector('span');
+    const comments = store.collection(db, 'comentario');
+    const key = 'wolno:replies:' + uid;
+    let seen = 0;
+    try { seen = Number(localStorage.getItem(key)) || 0; } catch { /* Storage may be blocked. */ }
+    let replies = [];
+    let listeners = [];
+    let generation = 0;
+    list.textContent = 'Loading…';
+
+    function updateBadge() {
+      if (details.open && replies.length) {
+        seen = Math.max(seen, replies[0].fecha.toMillis());
+        try { localStorage.setItem(key, String(seen)); } catch { /* Keep the session count. */ }
+      }
+      const count = replies.filter(reply => reply.fecha.toMillis() > seen).length;
+      badge.textContent = count ? String(count) : '';
+    }
+    details.ontoggle = updateBadge;
+
+    function failed() {
+      list.textContent = 'Unable to load notifications.';
+    }
+    const own = store.query(comments, store.where('userId', '==', uid));
+    const stop = store.onSnapshot(own, snapshot => {
+      const current = ++generation;
+      listeners.forEach(unsubscribe => unsubscribe());
+      listeners = [];
+      const ids = snapshot.docs.filter(doc => doc.data().seccionId).map(doc => doc.id);
+      const batches = new Map();
+      if (!ids.length) {
+        list.textContent = 'No replies yet.';
+        replies = [];
+        updateBadge();
+      }
+      // Firestore accepts up to 30 values per "in" query.
+      for (let start = 0; start < ids.length; start += 30) {
+        const query = store.query(comments, store.where('respuesta', 'in', ids.slice(start, start + 30)));
+        listeners.push(store.onSnapshot(query, results => {
+          if (generation !== current) return;
+          batches.set(start, results.docs.map(doc => ({ ...doc.data(), id: doc.id }))
+            .filter(reply => reply.userId !== uid && reply.seccionId && reply.fecha));
+          replies = [...batches.values()].flat().sort((a, b) => b.fecha.toMillis() - a.fecha.toMillis());
+          list.replaceChildren();
+          for (const reply of replies) {
+            const link = document.createElement('a');
+            link.href = replyUrl(reply);
+            link.textContent = reply.comentario.replace(/<img\b[^>]*>/gi, '[emoji]').slice(0, 90);
+            list.append(link);
+          }
+          if (!replies.length) list.textContent = 'No replies yet.';
+          updateBadge();
+        }, failed));
+      }
+    }, failed);
+    return () => {
+      generation++;
+      stop();
+      listeners.forEach(unsubscribe => unsubscribe());
+      details.ontoggle = null;
+    };
+  }
+
+  function setupDiscussion(auth, session, store, db, profile, user) {
+    const list = discussion.querySelector('.comment-list');
+    const status = discussion.querySelector('[role="status"]');
+    const form = discussion.querySelector('form');
+    const text = form.querySelector('textarea');
+    const submit = form.querySelector('[type="submit"]');
+    const cancel = form.querySelector('[type="button"]');
+    const guest = discussion.querySelector('.guest');
+    const profiles = new Map();
+    let section = '';
+    let unsubscribe;
+    let revision = 0;
+    let comments = [];
+    let target;
+    let editing = false;
+    let canPost = false;
+
+    function showGuestLinks() {
+      guest.replaceChildren();
+      const login = document.createElement('a');
+      login.href = accountUrl('login');
+      login.textContent = 'Log in';
+      const register = document.createElement('a');
+      register.href = accountUrl('register');
+      register.textContent = 'create an account';
+      guest.append(login, ' or ', register, ' to comment.');
+    }
+
+    function resetForm() {
+      target = null;
+      editing = false;
+      form.reset();
+      form.querySelector('label span').textContent = 'Leave a comment';
+      submit.textContent = 'Post comment';
+      cancel.hidden = true;
+    }
+    cancel.addEventListener('click', resetForm);
+
+    function action(label, comment, edit) {
+      const button = document.createElement('button');
+      button.className = 'aero-button';
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', () => {
+        target = comment;
+        editing = edit;
+        text.value = edit ? comment.comentario : '';
+        form.querySelector('label span').textContent = edit ? 'Edit comment' : 'Reply to ' + author(comment);
+        submit.textContent = edit ? 'Save changes' : 'Post reply';
+        cancel.hidden = false;
+        text.focus();
+      });
+      return button;
+    }
+
+    function author(comment) {
+      return profiles.get(comment.userId)?.nombreUsuario || 'Guest';
+    }
+
+    function render() {
+      const byId = new Map(comments.map(comment => [comment.id, comment]));
+      list.replaceChildren();
+      for (const comment of comments) {
+        const article = document.createElement('article');
+        article.className = 'comment';
+        article.id = 'comment-' + comment.id;
+        const image = document.createElement('img');
+        image.className = 'avatar';
+        setAvatar(image, profiles.get(comment.userId)?.foto);
+        article.classList.toggle('no-avatar', image.hidden);
+        image.alt = '';
+        const body = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = author(comment);
+        const date = document.createElement('time');
+        date.textContent = comment.fecha?.toDate().toLocaleString('en') || '';
+        if (comment.editado) date.textContent += ' · Edited';
+        body.append(name, date);
+        const parent = byId.get(comment.respuesta);
+        if (parent) {
+          const link = document.createElement('a');
+          link.className = 'reply-to';
+          link.href = '#comment-' + parent.id;
+          link.textContent = '↪ Reply to ' + author(parent);
+          body.append(link);
+        }
+        const message = document.createElement('p');
+        message.className = 'message';
+        // Legacy image tags are text, never executable HTML.
+        message.textContent = comment.comentario.replace(/<img\b[^>]*>/gi, '[emoji]');
+        body.append(message);
+        if (canPost) {
+          const actions = document.createElement('div');
+          actions.className = 'comment-actions';
+          actions.append(action('Reply', comment, false));
+          if (comment.userId === session.currentUser?.uid) actions.append(action('Edit', comment, true));
+          body.append(actions);
+        }
+        article.append(image, body);
+        list.append(article);
+      }
+      if (location.hash.startsWith('#comment-')) {
+        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      }
+    }
+
+    function loadSection() {
+      const next = discussion.dataset.comments;
+      if (!next || next === section) return;
+      section = next;
+      unsubscribe?.();
+      resetForm();
+      comments = [];
+      list.replaceChildren();
+      if (!session.currentUser) showGuestLinks();
+      status.textContent = 'Loading comments…';
+      const query = store.query(store.collection(db, 'comentario'), store.where('seccionId', '==', section));
+      unsubscribe = store.onSnapshot(query, async snapshot => {
+        const currentRevision = ++revision;
+        const items = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        const ids = new Set(items.map(item => item.userId));
+        await Promise.all([...ids].map(async uid => {
+          if (profiles.has(uid)) return;
+          try {
+            profiles.set(uid, (await store.getDoc(profile(uid))).data());
+          } catch {
+            profiles.set(uid, null);
+          }
+        }));
+        if (section !== next || revision !== currentRevision) return;
+        comments = items.sort((a, b) => (a.fecha?.toMillis() || 0) - (b.fecha?.toMillis() || 0));
+        status.textContent = comments.length ? '' : 'No comments yet.';
+        render();
+      }, error => { status.textContent = errorMessage(error); });
+    }
+    new MutationObserver(loadSection).observe(discussion, { attributeFilter: ['data-comments'] });
+    loadSection();
+
+    auth.onAuthStateChanged(session, async current => {
+      canPost = false;
+      form.hidden = true;
+      resetForm();
+      guest.hidden = !!current;
+      render();
+      if (!current) {
+        showGuestLinks();
+        return;
+      }
+      try {
+        const [privateData, publicData] = await Promise.all([
+          store.getDoc(user(current.uid)), store.getDoc(profile(current.uid))
+        ]);
+        if (session.currentUser !== current) return;
+        canPost = privateData.data()?.baneado === false && publicData.exists();
+        form.hidden = !canPost;
+        guest.hidden = canPost;
+        guest.textContent = privateData.data()?.baneado ? 'This account is suspended.' : '';
+        if (!canPost && !privateData.data()?.baneado) {
+          const link = document.createElement('a');
+          link.href = accountUrl('profile');
+          link.textContent = 'Finish setting up your profile';
+          guest.append(link);
+        }
+        render();
+      } catch (error) {
+        status.textContent = errorMessage(error);
+      }
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = text.value.trim();
+      if (!message || !canPost || submit.disabled) return;
+      submit.disabled = true;
+      const postedSection = section;
+      try {
+        if (editing) {
+          await store.updateDoc(store.doc(db, 'comentario', target.id), {
+            comentario: message, editado: store.serverTimestamp()
+          });
+        } else {
+          await store.addDoc(store.collection(db, 'comentario'), {
+            userId: session.currentUser.uid, seccionId: section, comentario: message,
+            fecha: store.serverTimestamp(), respuesta: target?.id || ''
+          });
+        }
+        if (section === postedSection) resetForm();
+      } catch (error) {
+        status.textContent = errorMessage(error);
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
+  if (account?.dataset.account === 'register') setupPortraitPicker(account.querySelector('form'));
+  if (discussion) {
+    discussion.innerHTML = `
+      <h2 class="window-head">Comments</h2>
+      <div class="window-body">
+        <p role="status">Connecting…</p>
+        <div class="comment-list"></div>
+        <p class="guest" hidden></p>
+        <form hidden>
+          <label><span>Leave a comment</span><textarea required rows="3" maxlength="2000"></textarea></label>
+          <div class="comment-actions">
+            <button type="submit" class="cta">Post comment</button>
+            <button type="button" class="aero-button" hidden>Cancel</button>
+          </div>
+        </form>
+      </div>`;
+  }
+  start().catch(() => {
+    const panel = account || discussion;
+    panel.querySelector('[role="status"]').textContent = location.protocol === 'file:'
+      ? 'Open the site over HTTP or HTTPS to use accounts and comments.'
+      : 'Unable to connect. Please reload the page.';
+    const submit = panel.querySelector('[type="submit"]');
+    submit.disabled = true;
+  });
+})();

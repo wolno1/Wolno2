@@ -13,7 +13,8 @@
         ['Portfolio', 'pages/portfolio'],
         ['Notebook', 'pages/notebook'],
         ['About Me', 'pages/about'],
-        ['FAQs', 'pages/faqs']
+        ['FAQs', 'pages/faqs'],
+        ['Account', 'pages/auth/profile']
     ];
 
     if (!local && !missing && location.pathname.endsWith('.html')) {
@@ -62,7 +63,10 @@
         const link = document.createElement('a');
         link.href = new URL(local ? (path || 'index') + '.html' : path, root);
         link.textContent = label;
-        if ((path.split('/').pop() || 'index') === activePage) link.setAttribute('aria-current', 'page');
+        if ((path.split('/').pop() || 'index') === activePage ||
+            (path === 'pages/auth/profile' && location.pathname.includes('/pages/auth/'))) {
+            link.setAttribute('aria-current', 'page');
+        }
         navigation.append(link);
     }
     document.querySelector('[data-component="navigation"]').replaceChildren(header, navigation);

@@ -11,11 +11,13 @@
 <link rel="stylesheet" href="styles/global.css">
 <link rel="stylesheet" href="styles/components/navigation.css">
 <link rel="stylesheet" href="styles/components/footer.css">
+<link rel="stylesheet" href="styles/components/community.css">
 <link rel="stylesheet" href="styles/pages/home.css">
 <script src="scripts/components/navigation.js" defer></script>
 <script src="scripts/components/external-links.js" defer></script>
 <script src="scripts/components/cursor.js" defer></script>
 <script src="scripts/components/footer.js" defer></script>
+<script src="scripts/components/community.js" defer></script>
 <script src="scripts/data/portfolio-data.js" defer></script>
 <script src="scripts/data/notebook-data.js" defer></script>
 <script src="scripts/gallery.js" defer></script>
@@ -25,6 +27,31 @@
   <div data-component="navigation"></div>
   <div class="layout">
     <aside class="home-sidebar">
+      <section class="window account home-account" data-account="home">
+        <h2 class="window-head">ACCOUNT</h2>
+        <div class="window-body">
+          <form method="post">
+            <label>Email<input type="email" name="email" autocomplete="email" required></label>
+            <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+            <button class="cta" type="submit" disabled>Log in</button>
+          </form>
+          <div class="signed-in" hidden>
+            <a class="account-summary" href="pages/auth/profile">
+              <img class="avatar" alt="">
+              <strong></strong>
+            </a>
+            <details class="notifications">
+              <summary>Notifications <span></span></summary>
+              <div class="notification-list"></div>
+            </details>
+            <div class="comment-actions">
+              <a href="pages/auth/profile">My profile</a>
+              <button type="button" class="aero-button logout">Log out</button>
+            </div>
+          </div>
+          <p role="status">Connecting…</p>
+        </div>
+      </section>
       <section class="window profile">
         <h2 class="window-head">WEBMASTER</h2>
         <div class="window-body">

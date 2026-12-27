@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account | Wolno</title>
+  <link rel="icon" href="../../assets/images/site/icon.jpg">
+  <link rel="stylesheet" href="../../styles/global.css">
+  <link rel="stylesheet" href="../../styles/components/navigation.css">
+  <link rel="stylesheet" href="../../styles/components/footer.css">
+  <link rel="stylesheet" href="../../styles/components/community.css">
+</head>
+<body>
+  <div data-component="navigation"></div>
+  <main class="main-content">
+    <section class="account window" data-account="register">
+      <h1 class="window-head">Create an account</h1>
+      <div class="window-body">
+        <form method="post">
+          <label>Display name<input name="username" required maxlength="32" autocomplete="nickname"></label>
+          <fieldset class="portrait-picker">
+            <legend>Choose your profile picture</legend>
+          </fieldset>
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          <label>Password<input type="password" name="password" minlength="6" required autocomplete="new-password"></label>
+          <button type="submit" class="cta" disabled>Create account</button>
+        </form>
+        <a href="login">Already have an account? Log in</a>
+        <p role="status">Connecting…</p>
+      </div>
+    </section>
+  </main>
+  <div data-component="footer"></div>
+  <script src="../../scripts/components/navigation.js" defer></script>
+  <script src="../../scripts/components/external-links.js" defer></script>
+  <script src="../../scripts/components/cursor.js" defer></script>
+  <script src="../../scripts/components/footer.js" defer></script>
+  <script src="../../scripts/components/community.js" defer></script>
+</body>
+</html>

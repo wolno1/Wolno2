@@ -297,6 +297,12 @@
 		syncSelectValue(ui.languageSelect, state.language);
 		syncSelectValue(ui.displaySelect, state.displayMode);
 
+		const discussion = document.getElementById('comments');
+		if (discussion) {
+			const section = state.displayMode === DISPLAY_MODES.ALL ? 'all' : state.chapterId;
+			discussion.dataset.comments = `comic:${comic.id}:${section}`;
+		}
+
 		if (state.displayMode === DISPLAY_MODES.CHAPTER) {
 			renderSingleChapter(ui, state, comics, languages, language);
 		} else {
@@ -505,7 +511,9 @@
 
 		const query = params.toString();
 		const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
-		window.history.replaceState(null, '', newUrl);
+		const anchor = window.location.hash;
+		const keepAnchor = !window.location.search || window.location.search === '?' + query;
+		window.history.replaceState(null, '', newUrl + (keepAnchor ? anchor : ''));
 	}
 
 	function updatePageTitle(state, comics) {
