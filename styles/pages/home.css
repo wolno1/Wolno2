@@ -29,22 +29,26 @@
   line-height: 17px;
 }
 .stamp-toggle:hover { background: var(--aero-pink); }
-.stamps { overflow: hidden; padding-inline: 0; }
-.stamp-track {
-  width: max-content;
+.stamps { display: grid; gap: 9px; padding-inline: 0; }
+.stamp-track { display: flex; overflow: hidden; }
+.stamp-row {
   display: flex;
-  animation: scroll-stamps 14s linear infinite;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding-right: 6px;
+  animation: scroll-stamps 18s linear infinite;
 }
-.stamp-track.paused { animation-play-state: paused; }
-.stamp-row { display: flex; gap: 6px; padding-right: 6px; }
+.stamp-row:only-child { animation: none; margin-inline: auto; padding-right: 0; }
+.decorations.paused .stamp-row, .stamp-track:focus-within .stamp-row {
+  animation-play-state: paused;
+}
 .stamp-row img {
   flex: none;
-  width: 88px;
-  height: 31px;
   object-fit: contain;
 }
 @keyframes scroll-stamps {
-  to { transform: translateX(-50%); }
+  to { transform: translateX(-100%); }
 }
 .site-button {
   grid-column: 1 / -1;
@@ -156,6 +160,5 @@ dialog form { display: flex; align-items: center; justify-content: space-between
 
 @media (prefers-reduced-motion: reduce) {
   .about img, .stamp-toggle, .stamp-row[aria-hidden] { display: none; }
-  .stamp-track { animation: none; width: 100%; }
-  .stamp-row { flex-wrap: wrap; justify-content: center; padding: 0 6px; }
+  .stamp-row { animation: none; flex-wrap: wrap; justify-content: center; padding: 0 6px; width: 100%; }
 }

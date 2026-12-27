@@ -1,15 +1,28 @@
 ﻿'use strict';
 
-const stampTrack = document.querySelector('.stamp-track');
+const stampTracks = document.querySelectorAll('.stamp-track');
 const stampToggle = document.querySelector('.stamp-toggle');
-const repeatedStamps = stampTrack.firstElementChild.cloneNode(true);
-repeatedStamps.setAttribute('aria-hidden', 'true');
-stampTrack.append(repeatedStamps);
+for (const track of stampTracks) {
+  const row = track.firstElementChild;
+  if (row.childElementCount < 2) continue;
+
+  const stamps = [...row.children];
+  for (let i = stamps.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [stamps[i], stamps[j]] = [stamps[j], stamps[i]];
+  }
+  row.replaceChildren(...stamps);
+
+  const repeat = row.cloneNode(true);
+  repeat.setAttribute('aria-hidden', 'true');
+  repeat.querySelectorAll('a').forEach(link => link.tabIndex = -1);
+  track.append(repeat);
+}
 
 stampToggle.addEventListener('click', () => {
-  const paused = stampTrack.classList.toggle('paused');
+  const paused = stampToggle.closest('.decorations').classList.toggle('paused');
   stampToggle.textContent = paused ? '▶' : 'Ⅱ';
-  stampToggle.setAttribute('aria-label', paused ? 'Play web stamps' : 'Pause web stamps');
+  stampToggle.setAttribute('aria-label', paused ? 'Play web goodies' : 'Pause web goodies');
 });
 
 const buttonCode = document.getElementById('button-code');
