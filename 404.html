@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>404 · Page not found | wolno.art</title>
+  <base href="/">
+  <script>
+    // Keep the local preview working when opened directly from disk.
+    if (location.protocol === 'file:') document.querySelector('base').href = './';
+  </script>
+  <link rel="icon" href="assets/images/site/icon.jpg">
+  <link rel="stylesheet" href="styles/global.css">
+  <link rel="stylesheet" href="styles/components/navigation.css">
+  <link rel="stylesheet" href="styles/pages/404.css">
+  <script src="scripts/components/navigation.js" defer></script>
+  <script src="scripts/components/cursor.js" defer></script>
+</head>
+<body>
+  <div data-component="navigation"></div>
+  <main class="main-content">
+    <section class="window missing-page" aria-labelledby="error-title">
+      <h1 class="window-head" id="error-title">404 — Page not found</h1>
+      <div class="window-body">
+        <img src="assets/images/site/gifs/Abby-ugh.gif" width="91" height="75" alt="">
+        <p>Oops! I couldn't find that page.</p>
+        <a class="cta" href="./">Back to home »</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,22 @@
+.missing-page {
+  max-width: 520px;
+  margin: clamp(24px, 8vh, 90px) auto;
+}
+.missing-page .window-body {
+  padding: 32px 16px;
+  text-align: center;
+  background: radial-gradient(ellipse at top, #460c42, transparent 70%);
+}
+.missing-page img {
+  width: 182px;
+  height: auto;
+  margin: auto;
+  image-rendering: pixelated;
+}
+.missing-page p {
+  margin: 20px 0;
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .missing-page img { display: none; }
+}
