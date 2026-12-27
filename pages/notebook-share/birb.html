@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inu by Birb | The Notebook</title>
     <meta name="description" content="Beautiful art I got from Birb for my birthday! Inu looks AMAZING in his style!">
-    <link rel="canonical" href="https://wolno.art/pages/notebook-share/birb.html">
+    <link rel="canonical" href="https://wolno.art/pages/notebook-share/birb">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Wolno">
-    <meta property="og:url" content="https://wolno.art/pages/notebook-share/birb.html">
+    <meta property="og:url" content="https://wolno.art/pages/notebook-share/birb">
     <meta property="og:title" content="Inu by Birb | The Notebook">
     <meta property="og:description" content="Beautiful art I got from Birb for my birthday! Inu looks AMAZING in his style!">
     <meta property="og:image" content="https://wolno.art/assets/images/notebook/previews/birb.jpg">
@@ -19,10 +19,13 @@
     <meta name="twitter:title" content="Inu by Birb | The Notebook">
     <meta name="twitter:description" content="Beautiful art I got from Birb for my birthday! Inu looks AMAZING in his style!">
     <meta name="twitter:image" content="https://wolno.art/assets/images/notebook/previews/birb.jpg">
-    <meta http-equiv="refresh" content="0; url=../notebook.html?drawing=birb">
-    <script>window.location.replace("../notebook.html?drawing=birb");</script>
+    <meta http-equiv="refresh" content="0; url=../notebook?drawing=birb">
+    <script>
+        const destination = "../notebook?drawing=birb";
+        window.location.replace(location.protocol === 'file:' ? destination.replace('?', '.html?') : destination);
+    </script>
 </head>
 <body>
-    <p>Opening <a href="../notebook.html?drawing=birb">Inu by Birb in The Notebook</a>…</p>
+    <p>Opening <a href="../notebook?drawing=birb">Inu by Birb in The Notebook</a>…</p>
 </body>
 </html>

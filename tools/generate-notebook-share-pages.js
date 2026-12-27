@@ -23,8 +23,8 @@ window.notebookEntries.forEach((entry) => {
     const artist = escapeHtml(entry.artist);
     const characters = escapeHtml(entry.characters.join(', '));
     const description = escapeHtml(entry.description || `A drawing by ${entry.artist}.`);
-    const shareUrl = `https://wolno.art/pages/notebook-share/${id}.html`;
-    const notebookUrl = `../notebook.html?drawing=${id}`;
+    const shareUrl = `https://wolno.art/pages/notebook-share/${id}`;
+    const notebookUrl = `../notebook?drawing=${id}`;
     const previewUrl = `https://wolno.art/assets/images/notebook/previews/${id}.jpg`;
     const title = `${characters} by ${artist} | The Notebook`;
     const html = `<!DOCTYPE html>
@@ -49,7 +49,10 @@ window.notebookEntries.forEach((entry) => {
     <meta name="twitter:description" content="${description}">
     <meta name="twitter:image" content="${previewUrl}">
     <meta http-equiv="refresh" content="0; url=${notebookUrl}">
-    <script>window.location.replace(${JSON.stringify(notebookUrl)});<\/script>
+    <script>
+        const destination = ${JSON.stringify(notebookUrl)};
+        window.location.replace(location.protocol === 'file:' ? destination.replace('?', '.html?') : destination);
+    <\/script>
 </head>
 <body>
     <p>Opening <a href="${notebookUrl}">${characters} by ${artist} in The Notebook</a>…</p>

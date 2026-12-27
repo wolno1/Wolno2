@@ -82,7 +82,7 @@
 					ui.pagesContainer.scrollIntoView({ behavior: 'smooth' });
 				}
 			} else if (e.key === 'Escape') {
-				window.location.href = 'comics.html';
+				window.location.href = document.querySelector('.reader-back').href;
 			}
 		});
 

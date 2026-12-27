@@ -193,7 +193,8 @@
   function setIndex(open){$('notebookIndex').hidden=!open;$('notebookIndexToggle').setAttribute('aria-expanded',String(open));}
   async function copyShareLink(){
     const entry=entries[current];
-    const url=new URL(`notebook-share/${encodeURIComponent(entry.id)}.html`,location.href).href;
+    const extension = location.protocol === 'file:' ? '.html' : '';
+    const url=new URL(`notebook-share/${encodeURIComponent(entry.id)}${extension}`,location.href).href;
     const button=$('notebookShareButton');
     try{
       if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(url);

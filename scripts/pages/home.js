@@ -66,5 +66,5 @@ if (latest) {
     image.src = 'assets/images/notebook/' + encodeURIComponent(latest.image);
   };
   preview.querySelector('p').textContent += ' This drawing is by ' + latest.artist + '.';
-  preview.querySelector('a').href = 'pages/notebook.html?drawing=' + encodeURIComponent(latest.id);
+  preview.querySelector('a').search = '?drawing=' + encodeURIComponent(latest.id);
 }
