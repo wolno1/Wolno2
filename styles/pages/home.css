@@ -37,7 +37,12 @@
 }
 .stamp-track.paused { animation-play-state: paused; }
 .stamp-row { display: flex; gap: 6px; padding-right: 6px; }
-.stamp-row img { flex: none; }
+.stamp-row img {
+  flex: none;
+  width: 88px;
+  height: 31px;
+  object-fit: contain;
+}
 @keyframes scroll-stamps {
   to { transform: translateX(-50%); }
 }
@@ -65,8 +70,7 @@
 }
 .cast img {
   width: 100%;
-  aspect-ratio: 1.3;
-  max-height: 160px;
+  aspect-ratio: 1;
   object-fit: cover;
   border: 1px solid #a4a0b3;
   margin-bottom: 4px;

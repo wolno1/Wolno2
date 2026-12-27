@@ -13,7 +13,9 @@
         'Fanart',
         'Splatoon',
         'Bulletin Board Art',
-        'Commissions'
+        'Commissions',
+        'COTW',
+        'WOTW'
     ];
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -35,6 +37,7 @@
             items: galleryData.portfolioItems(),
             visibleItems: [],
             mode: 'best',
+            content: new Set(['safe']),
             selectedTags: new Set(),
             currentIndex: -1,
             lastTrigger: null,
@@ -44,11 +47,17 @@
         const render = () => renderGallery(grid, count, empty, yearJump, mobileCount, state);
         renderFilterOptions(filters, state, render);
         setupMobileFilters(filterToggle, filterPanel);
-        document.querySelectorAll('input[name="portfolioMode"]').forEach((input) => {
-            input.addEventListener('change', () => {
-                if (input.checked) state.mode = input.value;
-                render();
-            });
+        filterPanel.addEventListener('change', (event) => {
+            const input = event.target;
+            if (input.name === 'portfolioContent') {
+                if (input.checked) state.content.add(input.value);
+                else state.content.delete(input.value);
+            } else if (input.name === 'portfolioMode' && input.checked) {
+                state.mode = input.value;
+            } else {
+                return;
+            }
+            render();
         });
         clear.addEventListener('click', () => {
             state.selectedTags.clear();
@@ -84,7 +93,7 @@
             const matchesMode = state.mode === 'all' || item.tags.includes(BEST_TAG);
             const matchesTags = state.selectedTags.size === 0 ||
                 item.tags.some((tag) => state.selectedTags.has(tag));
-            return matchesMode && matchesTags;
+            return state.content.has(item.content) && matchesMode && matchesTags;
         });
 
         grid.replaceChildren();

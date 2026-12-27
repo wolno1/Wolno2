@@ -2,7 +2,7 @@
     const root = new URL('../../', document.currentScript.src);
     const page = location.pathname.split('/').pop() || 'index.html';
     const home = page === 'index.html';
-    const activePage = page === 'reader.html' ? 'comics.html' :
+    const activePage = page === 'reader.html' || location.pathname.includes('/wiki/comics/') ? 'comics.html' :
         location.pathname.includes('/wiki/characters/') ? 'characters.html' : page;
     const items = [
         ['Home', 'index.html'],

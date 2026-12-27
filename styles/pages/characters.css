@@ -26,6 +26,6 @@
 @media (max-width: 640px) {
   .inusual-layout, .mcthingies-layout { padding: 10px; gap: 8px; }
   .mcthingies-layout { grid-template-columns: 1fr 1fr; }
-  .mcthingies-layout .comic-logo-link { grid-row: 1; grid-column: 1 / -1; }
+  .mcthingies-layout .character-card { grid-row: 1; grid-column: 1 / -1; }
   .comic-logo { max-width: 150px; }
 }

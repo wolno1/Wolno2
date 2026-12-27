@@ -20,6 +20,7 @@ const galleryData = (() => {
       const thumbnail = item.file.split('/').pop().replace(/\.[^.]+$/, '.jpg');
       return {
         ...item,
+        content: item.tags?.includes('Suggestive') ? 'suggestive' : 'safe',
         displayDate: dateValue ? formatter.format(new Date(dateValue)) : 'Date to edit',
         src: new URL('portfolio/' + item.file, images).href,
         thumbnailSrc: new URL('portfolio-thumbnails/' + thumbnail, images).href,

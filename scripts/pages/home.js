@@ -14,7 +14,7 @@ stampToggle.addEventListener('click', () => {
 
 const filters = document.querySelectorAll('[data-filter]');
 const gallery = document.querySelector('.gallery');
-const works = galleryData.portfolioItems();
+const works = galleryData.portfolioItems().filter(work => work.content === 'safe');
 const viewer = document.querySelector('dialog');
 const fullImage = viewer.querySelector('img');
 const title = document.getElementById('art-title');
@@ -52,7 +52,7 @@ function showRecentWorks(filter) {
 }
 
 filters.forEach(filter => filter.addEventListener('click', () => showRecentWorks(filter)));
-showRecentWorks(filters[0]);
+showRecentWorks(document.querySelector('[data-filter][aria-pressed="true"]'));
 
 const latest = galleryData.notebookEntries()[0];
 if (latest) {

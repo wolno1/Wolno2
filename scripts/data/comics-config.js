@@ -15,7 +15,7 @@ window.comicsConfig = {
 			id: 'hope',
 			slug: 'hope',
 			title: 'HopE',
-			summary: 'Follow Hope through a harsh world where optimism is her armor.',
+			summary: 'Follow Abigail Medrano through the everyday struggles of balancing school, work and art.',
 			chapters: [
 				{
 					id: 'ch1',
@@ -59,7 +59,7 @@ window.comicsConfig = {
 			id: 'inusual-feelings',
 			slug: 'inusual-feelings',
 			title: 'Inu-sual Feelings',
-			summary: 'Wolno faces the highs and lows of senior year when Inu arrives.',
+			summary: 'Milo falls for Inu at first sight. Getting a chance to talk to her is another story.',
 			chapters: [
 				{
 					id: 'ch1',
@@ -103,7 +103,7 @@ window.comicsConfig = {
 			id: 'mcthingies',
 			slug: 'mcthingies',
 			title: 'McThingies',
-			summary: 'Short stories exploring the realities of life as an artist.',
+			summary: 'Abigail Medrano works at a burger restaurant to support her passion for art.',
 			chapters: [
 				{
 					id: 'ch1',

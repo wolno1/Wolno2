@@ -1,9 +1,505 @@
 ﻿'use strict';
 
 // EDIT THIS FILE. Dates use YYYY-MM-DD. Multiple selected filters match any tag.
-// The first entry contains every available tag as an editing example.
 window.portfolioItems = 
 [
+    {
+        "file": "2026/2026-12-24.png",
+        "date": "2026-12-24",
+        "descriptionHtml": "X-mas Inu, Character Of The Week 20",
+        "alt": "X-mas Inu, Character Of The Week 20",
+        "tags": ["COTW", "Best works", "OC", "Inu-sual Feelings", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-12-23.png",
+        "date": "2026-12-23",
+        "descriptionHtml": "Selkie",
+        "alt": "Selkie",
+        "tags": ["WOTW", "Fanart"]
+    },
+    {
+        "file": "2026/2026-12-20.png",
+        "date": "2026-12-20",
+        "descriptionHtml": "Nicole The Holo-lynx, Character Of The Week 17",
+        "alt": "Nicole The Holo-lynx, Character Of The Week 17",
+        "tags": ["COTW", "Best works", "Fanart", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-12-17.png",
+        "date": "2026-12-17",
+        "descriptionHtml": "Olivia as an Office Lady, Character Of The Week 16",
+        "alt": "Olivia as an Office Lady, Character Of The Week 16",
+        "tags": ["COTW", "OC", "Inu-sual Feelings", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-12-09 1.png",
+        "date": "2026-12-09",
+        "descriptionHtml": "Mina the Piggy for <a href=\"https://x.com/GatodelFuturo\" target=\"_blank\" rel=\"noopener noreferrer\">Gaturo</a>",
+        "alt": "Mina the Piggy for Gaturo",
+        "tags": ["Best works", "Traditional Art", "Fanart", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-12-09 2.png",
+        "date": "2026-12-09",
+        "descriptionHtml": "Carrots for <a href=\"https://x.com/starbirb\" target=\"_blank\" rel=\"noopener noreferrer\">Birb</a>",
+        "alt": "Carrots for Birb",
+        "tags": ["Best works", "Traditional Art", "Fanart", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-12-09 3.png",
+        "date": "2026-12-09",
+        "descriptionHtml": "Rouge The Bat",
+        "alt": "Rouge The Bat",
+        "tags": ["WOTW", "Best works", "Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-12-02.png",
+        "date": "2026-12-02",
+        "descriptionHtml": "Selkie from Selkie's Salvage&amp;Co. drawn in game, Character Of The Week 15",
+        "alt": "Selkie from Selkie's Salvage&Co. drawn in game, Character Of The Week 15",
+        "tags": ["COTW", "Digital Art", "Best works"]
+    },
+    {
+        "file": "2026/2026-11-30.png",
+        "date": "2026-11-30",
+        "descriptionHtml": "Wendy's design by <a href=\"https://x.com/ralnegas\" target=\"_blank\" rel=\"noopener noreferrer\">Negas</a>",
+        "alt": "Wendy's design by Negas",
+        "tags": ["Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-11-29.png",
+        "date": "2026-11-29",
+        "descriptionHtml": "Mina the Piggy, birthday art for <a href=\"https://x.com/GatodelFuturo\" target=\"_blank\" rel=\"noopener noreferrer\">Gaturo</a>",
+        "alt": "Mina the Piggy, birthday art for Gaturo",
+        "tags": ["Digital Art", "Best works", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-11-27.png",
+        "date": "2026-11-27",
+        "descriptionHtml": "Inu, birthday drawing",
+        "alt": "Inu, birthday drawing",
+        "tags": ["OC", "Digital Art", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-11-25.png",
+        "date": "2026-11-25",
+        "descriptionHtml": "Commission",
+        "alt": "Commission",
+        "tags": ["Other's OCs", "Commissions", "Best works"]
+    },
+    {
+        "file": "2026/2026-11-24.png",
+        "date": "2026-11-24",
+        "descriptionHtml": "Sable Able",
+        "alt": "Sable Able",
+        "tags": ["Suggestive", "WOTW", "Digital Art", "Best works", "Fanart"]
+    },
+    {
+        "file": "2026/2026-11-21.png",
+        "date": "2026-11-21",
+        "descriptionHtml": "Dog Commission",
+        "alt": "Dog Commission",
+        "tags": ["Other's OCs", "Commissions", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-11-19.png",
+        "date": "2026-11-19",
+        "descriptionHtml": "Alice, birthday gift for <a href=\"https://x.com/Frontman_X\" target=\"_blank\" rel=\"noopener noreferrer\">FrontX</a>",
+        "alt": "Alice, birthday gift for FrontX",
+        "tags": ["Other's OCs", "Best works", "Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-11-18.png",
+        "date": "2026-11-18",
+        "descriptionHtml": "Commission",
+        "alt": "Commission",
+        "tags": ["Other's OCs", "Commissions"]
+    },
+    {
+        "file": "2026/2026-11-16.png",
+        "date": "2026-11-16",
+        "descriptionHtml": "Sally from Atlyss, Character Of The Week 14",
+        "alt": "Sally from Atlyss, Character Of The Week 14",
+        "tags": ["COTW", "Best works", "Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-11-15.png",
+        "date": "2026-11-15",
+        "descriptionHtml": "Phoebe for <a href=\"https://x.com/TheBlackHex\" target=\"_blank\" rel=\"noopener noreferrer\">Hex</a>",
+        "alt": "Phoebe for Hex",
+        "tags": ["Other's OCs", "Fanart", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-11-12 1.png",
+        "date": "2026-11-12",
+        "descriptionHtml": "Inu on the Drapes",
+        "alt": "Inu on the Drapes",
+        "tags": ["Traditional Art", "Best works", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-11-12 2.png",
+        "date": "2026-11-12",
+        "descriptionHtml": "Bunshark commission",
+        "alt": "Bunshark commission",
+        "tags": ["Commissions", "Traditional Art", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-11-08.png",
+        "date": "2026-11-08",
+        "descriptionHtml": "Alternative cover art for <a href=\"https://x.com/MereNoTilde\" target=\"_blank\" rel=\"noopener noreferrer\">Mere</a>'s album <a href=\"https://merenotilde.bandcamp.com/album/thousand-knives\" target=\"_blank\" rel=\"noopener noreferrer\">Thousand Knives</a>",
+        "alt": "Alternative cover art for Mere's album Thousand Knives",
+        "tags": ["Other's OCs", "Commissions", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-11-07.png",
+        "date": "2026-11-07",
+        "descriptionHtml": "Carrot, Character of the Week 13",
+        "alt": "Carrot, Character of the Week 13",
+        "tags": ["Best works", "COTW"]
+    },
+    {
+        "file": "2026/2026-11-03.png",
+        "date": "2026-11-03",
+        "descriptionHtml": "Cheerleader Inu",
+        "alt": "Cheerleader Inu",
+        "tags": ["Best works", "OC", "Digital Art", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-10-31.png",
+        "date": "2026-10-31",
+        "descriptionHtml": "Kuromi birthday",
+        "alt": "Kuromi birthday",
+        "tags": ["Best works", "COTW", "Suggestive", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-10-28.png",
+        "date": "2026-10-28",
+        "descriptionHtml": "Toriel Undertale",
+        "alt": "Toriel Undertale",
+        "tags": ["Suggestive", "Digital Art", "Fanart", "WOTW"]
+    },
+    {
+        "file": "2026/2026-10-25.png",
+        "date": "2026-10-25",
+        "descriptionHtml": "Ninja Inu, Character of the Week 12",
+        "alt": "Ninja Inu, Character of the Week 12",
+        "tags": ["Best works", "Digital Art", "OC", "Inu-sual Feelings", "COTW"]
+    },
+    {
+        "file": "2026/2026-10-24.png",
+        "date": "2026-10-24",
+        "descriptionHtml": "Evil Chloe",
+        "alt": "Evil Chloe",
+        "tags": ["Best works", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-10-19.png",
+        "date": "2026-10-19",
+        "descriptionHtml": "Ratricia, gift art for <a href=\"https://x.com/EL_K_8187\" target=\"_blank\" rel=\"noopener noreferrer\">EL-K</a>",
+        "alt": "Ratricia, gift art for EL-K",
+        "tags": ["Digital Art", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-10-17.png",
+        "date": "2026-10-17",
+        "descriptionHtml": "Makihatayama Hana, Character Of The Week 10",
+        "alt": "Makihatayama Hana, Character Of The Week 10",
+        "tags": ["Digital Art", "COTW"]
+    },
+    {
+        "file": "2026/2026-10-15.png",
+        "date": "2026-10-15",
+        "descriptionHtml": "Evil Inu",
+        "alt": "Evil Inu",
+        "tags": ["Best works", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-10-14.png",
+        "date": "2026-10-14",
+        "descriptionHtml": "Poppy, gift art for <a href=\"https://x.com/waffl3k4t\" target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>",
+        "alt": "Poppy, gift art for Waffu",
+        "tags": ["Digital Art", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-10-13.png",
+        "date": "2026-10-13",
+        "descriptionHtml": "Cheerleader Olivia, Character Of The Week 9",
+        "alt": "Cheerleader Olivia, Character Of The Week 9",
+        "tags": ["Digital Art", "OC", "Inu-sual Feelings", "COTW"]
+    },
+    {
+        "file": "2026/2026-10-10.png",
+        "date": "2026-10-10",
+        "descriptionHtml": "Cover art for <a href=\"https://x.com/MereNoTilde\" target=\"_blank\" rel=\"noopener noreferrer\">Mere</a>'s album <a href=\"https://merenotilde.bandcamp.com/album/thousand-knives\" target=\"_blank\" rel=\"noopener noreferrer\">Thousand Knives</a>",
+        "alt": "Cover art for Mere's album Thousand Knives",
+        "tags": ["Suggestive", "Commissions", "Best works", "Digital Art", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-10-07.png",
+        "date": "2026-10-07",
+        "descriptionHtml": "Inu in a 90s pilates outfit",
+        "alt": "Inu in a 90s pilates outfit",
+        "tags": ["Best works", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-10-06.png",
+        "date": "2026-10-06",
+        "descriptionHtml": "Inu in the style of Slay the Princess",
+        "alt": "Inu in the style of Slay the Princess",
+        "tags": ["Best works", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-10-04 1.png",
+        "date": "2026-10-04",
+        "descriptionHtml": "Tomboy Inu, Character Of The Week 8",
+        "alt": "Tomboy Inu, Character Of The Week 8",
+        "tags": ["Best works", "COTW", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-10-04 2.png",
+        "date": "2026-10-04",
+        "descriptionHtml": "Mischa, birthday gift for <a href=\"https://x.com/im_M0rd3kAi\" target=\"_blank\" rel=\"noopener noreferrer\">Iiiskender</a>",
+        "alt": "Mischa, birthday gift for Iiiskender",
+        "tags": ["Best works", "Digital Art", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-10-02.png",
+        "date": "2026-10-02",
+        "descriptionHtml": "Cutesona, Birthday gift for <a href=\"https://x.com/gonenannurs\" target=\"_blank\" rel=\"noopener noreferrer\">Gonenannurs</a>",
+        "alt": "Cutesona, Birthday gift for Gonenannurs",
+        "tags": ["Best works", "Digital Art", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-09-30.png",
+        "date": "2026-09-30",
+        "descriptionHtml": "inu",
+        "alt": "inu",
+        "tags": ["Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-09-27 1.png",
+        "date": "2026-09-27",
+        "descriptionHtml": "Gyaru Honey The Cat, Character Of The Week 7",
+        "alt": "Gyaru Honey The Cat, Character Of The Week 7",
+        "tags": ["COTW", "Digital Art", "Best works"]
+    },
+    {
+        "file": "2026/2026-09-27 2.png",
+        "date": "2026-09-27",
+        "descriptionHtml": "Inu! In the style of <a href=\"https://x.com/inkune111\" target=\"_blank\" rel=\"noopener noreferrer\">Inkune</a>",
+        "alt": "Inu! In the style of Inkune",
+        "tags": ["Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-09-27 3.png",
+        "date": "2026-09-27",
+        "descriptionHtml": "Birthday gift art for friend",
+        "alt": "Birthday gift art for friend",
+        "tags": ["Digital Art", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-09-24.png",
+        "date": "2026-09-24",
+        "descriptionHtml": "Simply Inu",
+        "alt": "Simply Inu",
+        "tags": ["Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-09-19.png",
+        "date": "2026-09-19",
+        "descriptionHtml": "Milo in a dress, Character Of The Week 6",
+        "alt": "Milo in a dress, Character Of The Week 6",
+        "tags": ["COTW", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-09-17.png",
+        "date": "2026-09-17",
+        "descriptionHtml": "Parzival (Blaze) from Sonic and the Black Knight",
+        "alt": "Parzival (Blaze) from Sonic and the Black Knight",
+        "tags": ["Best works", "Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-09-13.png",
+        "date": "2026-09-13",
+        "descriptionHtml": "Haru, Character Of The Week 5",
+        "alt": "Haru, Character Of The Week 5",
+        "tags": ["COTW", "Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-09-11.png",
+        "date": "2026-09-11",
+        "descriptionHtml": "Snow, gift art for <a href=\"https://x.com/HeroKing7077\" target=\"_blank\" rel=\"noopener noreferrer\">HeroKing</a>",
+        "alt": "Snow, gift art for HeroKing",
+        "tags": ["Digital Art", "Fanart", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-09-09.png",
+        "date": "2026-09-09",
+        "descriptionHtml": "Cirno for Cirno day 2026!",
+        "alt": "Cirno for Cirno day 2026!",
+        "tags": ["Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-09-08.png",
+        "date": "2026-09-08",
+        "descriptionHtml": "Malon, from The Legend Of Zelda: Ocarina Of Time",
+        "alt": "Malon, from The Legend Of Zelda: Ocarina Of Time",
+        "tags": ["Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-09-07.png",
+        "date": "2026-09-07",
+        "descriptionHtml": "Olivia, Character Of The Week 4",
+        "alt": "Olivia, Character Of The Week 4",
+        "tags": ["Best works", "COTW", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-09-06 1.png",
+        "date": "2026-09-06",
+        "descriptionHtml": "Luther, Commission",
+        "alt": "Luther, Commission",
+        "tags": ["Best works", "Commissions", "Digital Art", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-09-06 2.png",
+        "date": "2026-09-06",
+        "descriptionHtml": "Patches, Commission",
+        "alt": "Patches, Commission",
+        "tags": ["Commissions", "Digital Art", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-09-04.png",
+        "date": "2026-09-04",
+        "descriptionHtml": "Berri, birthday art for <a href=\"https://x.com/CHERRY_BERIES\" target=\"_blank\" rel=\"noopener noreferrer\">Berri</a>",
+        "alt": "Berri, birthday art for Berri",
+        "tags": ["Digital Art", "Fanart", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-08-31.png",
+        "date": "2026-08-31",
+        "descriptionHtml": "Bully Fox",
+        "alt": "Bully Fox",
+        "tags": ["Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-08-30.png",
+        "date": "2026-08-30",
+        "descriptionHtml": "Kit Bodega from Gameoverse",
+        "alt": "Kit Bodega from Gameoverse",
+        "tags": ["Best works", "WOTW", "Suggestive", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-08-29 1.png",
+        "date": "2026-08-29",
+        "descriptionHtml": "Nyx, birthday Gift art for <a href=\"https://x.com/cat_citrus\" target=\"_blank\" rel=\"noopener noreferrer\">Paige</a>",
+        "alt": "Nyx, birthday Gift art for Paige",
+        "tags": ["Digital Art", "Fanart", "Other's OCs"]
+    },
+    {
+        "file": "2026/2026-08-29 2.png",
+        "date": "2026-08-29",
+        "descriptionHtml": "Mina the Hollower, Character Of The Week 3",
+        "alt": "Mina the Hollower, Character Of The Week 3",
+        "tags": ["COTW", "Digital Art"]
+    },
+    {
+        "file": "2026/2026-08-26.png",
+        "date": "2026-08-26",
+        "descriptionHtml": "Penny Crygor from Wario Ware, Character Of The Week 2",
+        "alt": "Penny Crygor from Wario Ware, Character Of The Week 2",
+        "tags": ["Digital Art", "COTW"]
+    },
+    {
+        "file": "2026/2026-08-24.png",
+        "date": "2026-08-24",
+        "descriptionHtml": "Gift art for <a href=\"https://x.com/ImjustPage\" target=\"_blank\" rel=\"noopener noreferrer\">Page</a>",
+        "alt": "Gift art for Page",
+        "tags": ["Traditional Art", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-08-23 1.png",
+        "date": "2026-08-23",
+        "descriptionHtml": "Miki Noda from GA: Geijutsuka Art Design Class",
+        "alt": "Miki Noda from GA: Geijutsuka Art Design Class",
+        "tags": ["Digital Art", "Commissions"]
+    },
+    {
+        "file": "2026/2026-08-23 2.png",
+        "date": "2026-08-23",
+        "descriptionHtml": "Shades, commission",
+        "alt": "Shades, commission",
+        "tags": ["Digital Art", "Commissions"]
+    },
+    {
+        "file": "2026/2026-08-19.png",
+        "date": "2026-08-19",
+        "descriptionHtml": "Lori, commission for <a href=\"https://x.com/cat_citrus\" target=\"_blank\" rel=\"noopener noreferrer\">Paige</a>!",
+        "alt": "Lori, commission for Paige!",
+        "tags": ["Best works", "Digital Art", "Other's OCs", "Commissions"]
+    },
+    {
+        "file": "2026/2026-08-18.png",
+        "date": "2026-08-18",
+        "descriptionHtml": "Inu page spread",
+        "alt": "Inu page spread",
+        "tags": ["Best works", "Traditional Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-08-16.png",
+        "date": "2026-08-16",
+        "descriptionHtml": "Chloe, Character Of The Week 1",
+        "alt": "Chloe, Character Of The Week 1",
+        "tags": ["COTW", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-08-14.png",
+        "date": "2026-08-14",
+        "descriptionHtml": "Bonnie, gift art for <a href=\"https://x.com/puuulppp\" target=\"_blank\" rel=\"noopener noreferrer\">Pulp</a>",
+        "alt": "Bonnie, gift art for Pulp",
+        "tags": ["Digital Art", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-08-12.png",
+        "date": "2026-08-12",
+        "descriptionHtml": "Mischa page spread, gift art for <a href=\"https://x.com/im_M0rd3kAi\" target=\"_blank\" rel=\"noopener noreferrer\">Iiiskender</a>",
+        "alt": "Mischa page spread, gift art for Iiiskender",
+        "tags": ["Best works", "Traditional Art", "Other's OCs", "Fanart"]
+    },
+    {
+        "file": "2026/2026-08-09.png",
+        "date": "2026-08-09",
+        "descriptionHtml": "Inu drawn in the style of <a href=\"https://x.com/im_M0rd3kAi\" target=\"_blank\" rel=\"noopener noreferrer\">Iiiskender</a>",
+        "alt": "Inu drawn in the style of Iiiskender",
+        "tags": ["Best works", "Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-08-08.png",
+        "date": "2026-08-08",
+        "descriptionHtml": "Honey the Cat drawn in the styles of Sonic Channel, Sonic Battle and Sonic Uekawa",
+        "alt": "Honey the Cat drawn in the styles of Sonic Channel, Sonic Battle and Sonic Uekawa",
+        "tags": ["Best works", "Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-08-05 1.png",
+        "date": "2026-08-05",
+        "descriptionHtml": "Vanilla the Rabbit",
+        "alt": "Vanilla the Rabbit",
+        "tags": ["Digital Art", "Fanart"]
+    },
+    {
+        "file": "2026/2026-08-05 2.png",
+        "date": "2026-08-05",
+        "descriptionHtml": "Inu drawn in the style of <a href=\"https://x.com/waffl3k4t\" target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>",
+        "alt": "Inu drawn in the style of Waffu",
+        "tags": ["Digital Art", "OC", "Inu-sual Feelings"]
+    },
+    {
+        "file": "2026/2026-08-03.png",
+        "date": "2026-08-03",
+        "descriptionHtml": "Cream the Rabbit",
+        "alt": "Cream the Rabbit",
+        "tags": ["Digital Art", "Fanart"]
+    },
     {
         "file":  "2026/2026-08-02.png",
         "date":  "2026-08-02",

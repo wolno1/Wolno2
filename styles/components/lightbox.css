@@ -8,8 +8,16 @@
   padding: 16px;
   background: #000e;
 }
-.portfolio-lightbox.active, .wiki-lightbox.active { display: flex; }
-body.portfolio-lightbox-open, body.wiki-lightbox-open { overflow: hidden; }
+.portfolio-lightbox.active, .wiki-lightbox[open] { display: flex; }
+.wiki-lightbox {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+}
+body.portfolio-lightbox-open, body:has(.wiki-lightbox[open]) { overflow: hidden; }
 .lightbox-figure { display: grid; gap: 10px; max-width: 90vw; text-align: center; }
 .lightbox-figure img { max-height: 72vh; object-fit: contain; margin: auto; }
 .lightbox-caption { padding: 10px; background: #1b1b22; max-height: 16vh; overflow: auto; }
