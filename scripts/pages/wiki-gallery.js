@@ -24,7 +24,7 @@
   function show(index) {
     current = (index + images.length) % images.length;
     const image = images[current];
-    fullImage.src = image.src;
+    fullImage.src = image.dataset.full || image.src;
     fullImage.alt = image.alt;
     const credit = image.closest('figure').querySelector('figcaption');
     caption.replaceChildren(...Array.from(credit.childNodes, node => node.cloneNode(true)));

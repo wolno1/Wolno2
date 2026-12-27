@@ -71,12 +71,32 @@
 }
 .wiki-related { width: 76px; float: right; margin: 0 0 8px 12px; }
 .relationship-card p { font-size: 13px; }
+#gallery { container-type: inline-size; }
 .gallery-grid {
+  --columns: 3;
+  --gap: 12px;
+  --caption-height: 24px;
+  --tile-size: calc((100cqw - (var(--columns) - 1) * var(--gap)) / var(--columns));
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-auto-rows: calc(var(--tile-size) + var(--caption-height));
+  gap: var(--gap);
+  height: calc(2 * (var(--tile-size) + var(--caption-height)) + var(--gap));
+  overflow-y: auto;
+  scrollbar-color: var(--line) #101014;
+}
+.gallery-item {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--caption-height);
+  min-width: 0;
+}
+.gallery-item .wiki-slot {
+  height: 100%;
+  aspect-ratio: auto;
 }
 .gallery-grid + h3 { margin-top: 20px; }
+.gallery-grid .align-left { object-fit: cover; object-position: left center; }
+.gallery-caption { color: var(--text-secondary); font-size: 12px; }
 .gallery-caption:not(:empty) { margin-top: 6px; text-align: center; }
 .gallery-item-button { display: block; width: 100%; border: 0; padding: 0; background: transparent; }
 .gallery-item-button:hover .wiki-slot { border-color: var(--pink); }
@@ -94,9 +114,9 @@
   .wiki-section { padding: 0 12px 14px; }
   .wiki-section h2 { margin: 0 -12px 12px; }
   .wiki-reference { width: 35%; }
-  .gallery-grid { gap: 8px; }
+  .gallery-grid { --gap: 8px; }
 }
 @media (max-width: 480px) {
   .wiki-reference { float: none; width: 100%; max-width: 190px; margin: 0 auto 12px; }
-  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-grid { --columns: 2; }
 }
