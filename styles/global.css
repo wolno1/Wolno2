@@ -61,6 +61,28 @@ h1, h2, h3, p, figure { margin: 0; }
 .window { border: 1px solid var(--line); background: #1b1b22; box-shadow: 2px 2px #060608; }
 .window-head::before { content: "✦"; color: #a60085; }
 .window-body { padding: 12px; }
+.external-notice {
+  width: min(420px, 92vw);
+  padding: 0;
+  color: var(--text-primary);
+}
+.external-notice::backdrop { background: #000b; }
+.external-notice .window-body { padding: 18px; }
+.external-destination {
+  margin-top: 12px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+  background: #101014;
+  color: #ff88ef;
+}
+.external-warning { margin-top: 12px; font-weight: bold; }
+.external-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+body:has(.external-notice[open]) { overflow: hidden; }
 .cursor-spark {
   position: fixed;
   z-index: 10;

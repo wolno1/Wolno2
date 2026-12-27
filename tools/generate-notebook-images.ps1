@@ -1,3 +1,5 @@
+param([string[]]$EntryIds)
+
 Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
 $displayDir = Join-Path $root 'assets\images\notebook\optimized'
@@ -25,6 +27,8 @@ $sources = @{
     'pinky'='assets\images\notebook\Pinky.png'
     'birb'='assets\images\notebook\Birb.png'
     'gato'='assets\images\notebook\Gato.png'
+    'iiiskender'='assets\images\notebook\iiiskender.png'
+    'sono'='assets\images\notebook\sono.png'
 }
 $jpeg = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 
@@ -76,9 +80,11 @@ function Save-Preview($sourceRelative, $destination) {
     } finally { $source.Dispose() }
 }
 
-foreach ($id in $sources.Keys) {
+if (!$EntryIds) { $EntryIds = $sources.Keys }
+foreach ($id in $EntryIds) {
+    if (!$sources.ContainsKey($id)) { throw "Unknown notebook entry: $id" }
     Save-Variant $sources[$id] (Join-Path $displayDir ($id + '.jpg')) 1800.0 88
     Save-Variant $sources[$id] (Join-Path $thumbDir ($id + '.jpg')) 360.0 80
     Save-Preview $sources[$id] (Join-Path $previewDir ($id + '.jpg'))
 }
-Write-Output ('Generated {0} image variants.' -f ($sources.Count * 3))
+Write-Output ('Generated {0} image variants.' -f ($EntryIds.Count * 3))

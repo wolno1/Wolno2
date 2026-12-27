@@ -90,6 +90,11 @@
   grid-template-rows: minmax(0, 1fr) var(--caption-height);
   min-width: 0;
 }
+#galleryCommissions { --caption-height: 42px; }
+#galleryCommissions .gallery-caption {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .gallery-item .wiki-slot {
   height: 100%;
   aspect-ratio: auto;

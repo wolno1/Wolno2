@@ -153,11 +153,26 @@ window.notebookEntries.push({
   socials: [
     { label: 'Twitter / X', url: 'https://x.com/sonokido' },
     { label: 'Instagram', url: 'https://www.instagram.com/sonokido/' },
-    { label: 'Bluesky', url: 'https://www.furaffinity.net/user/sonokido' },
+    { label: 'Bluesky', url: 'https://bsky.app/profile/sonokido.bsky.social' },
     { label: 'FurAffinity', url: 'https://www.furaffinity.net/user/sonokido' }
   ],
   description: 'Counterattack I got from Sonokido in Artfight 2026!'
 });
+
+window.notebookEntries.push(
+  {
+    id: 'iiiskender', image: 'iiiskender.png', dimensions: '2800 × 2706 px',
+    artist: 'Iiiskender', date: '2026-08-23', characters: ['Inu'],
+    socials: [{ label: 'Twitter / X', url: 'https://x.com/im_M0rd3kAi' }],
+    description: 'Gift art by my friend Iiiskender'
+  },
+  {
+    id: 'sono', image: 'sono.png', dimensions: '2814 × 3342 px',
+    artist: 'Sonokido', date: '2026-12-15', characters: ['Inu'],
+    socials: window.notebookEntries.find(entry => entry.id === 'sonokido').socials,
+    description: 'Birthday gift I got from Sonokido!! I will have to frame this art!'
+  }
+);
 
 window.notebookEntries.push(
   {

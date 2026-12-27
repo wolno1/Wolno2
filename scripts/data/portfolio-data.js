@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 // EDIT THIS FILE. Dates use YYYY-MM-DD. Multiple selected filters match any tag.
 window.portfolioItems = 
@@ -216,7 +216,7 @@ window.portfolioItems =
     {
         "file": "2026/2026-10-14.png",
         "date": "2026-10-14",
-        "descriptionHtml": "Poppy, gift art for <a href=\"https://x.com/waffl3k4t\" target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>",
+        "descriptionHtml": "Poppy, gift art for <a href=\"https://x.com/waffl3k4t\" data-nsfw target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>",
         "alt": "Poppy, gift art for Waffu",
         "tags": ["Digital Art", "Other's OCs"]
     },
@@ -489,7 +489,7 @@ window.portfolioItems =
     {
         "file": "2026/2026-08-05 2.png",
         "date": "2026-08-05",
-        "descriptionHtml": "Inu drawn in the style of <a href=\"https://x.com/waffl3k4t\" target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>",
+        "descriptionHtml": "Inu drawn in the style of <a href=\"https://x.com/waffl3k4t\" data-nsfw target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>",
         "alt": "Inu drawn in the style of Waffu",
         "tags": ["Digital Art", "OC", "Inu-sual Feelings"]
     },
@@ -554,7 +554,7 @@ window.portfolioItems =
     {
         "file":  "2026/2026-07-25.png",
         "date":  "2026-07-26",
-        "descriptionHtml": "Nanaba, ArtFight attack for <a href=\"https://x.com/waffl3k4t\" target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>.",
+        "descriptionHtml": "Nanaba, ArtFight attack for <a href=\"https://x.com/waffl3k4t\" data-nsfw target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>.",
         "alt":  "Artwork from 2026-07-26",
         "tags":  [
                      "Best works",
@@ -817,7 +817,7 @@ window.portfolioItems =
     {
         "file":  "2026/2026-06-17 1.png",
         "date":  "2026-06-17",
-        "descriptionHtml": "Alice! Gift for <a href=\"https://x.com/waffl3k4t\" target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>.",
+        "descriptionHtml": "Alice! Gift for <a href=\"https://x.com/waffl3k4t\" data-nsfw target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>.",
         "alt":  "Artwork from 2026-06-17",
         "tags":  [
                      "Digital Art",
@@ -1145,7 +1145,7 @@ window.portfolioItems =
     {
         "file":  "2025/2025-11-05.png",
         "date":  "2025-11-05",
-        "descriptionHtml": "Alice and Chloe! Birthday gift for <a href=\"https://x.com/waffl3k4t\" target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>.",
+        "descriptionHtml": "Alice and Chloe! Birthday gift for <a href=\"https://x.com/waffl3k4t\" data-nsfw target=\"_blank\" rel=\"noopener noreferrer\">Waffu</a>.",
         "alt":  "Artwork from 2025-11-05",
         "tags":  [
                      "Digital Art",
