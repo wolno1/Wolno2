@@ -12,6 +12,25 @@ stampToggle.addEventListener('click', () => {
   stampToggle.setAttribute('aria-label', paused ? 'Play web stamps' : 'Pause web stamps');
 });
 
+const buttonCode = document.getElementById('button-code');
+const copyStatus = document.getElementById('copy-status');
+buttonCode.addEventListener('click', () => buttonCode.select());
+document.getElementById('copy-button-code').addEventListener('click', async () => {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(buttonCode.value);
+    } else {
+      buttonCode.select();
+      if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+    }
+    copyStatus.textContent = 'Code copied!';
+  } catch {
+    buttonCode.focus();
+    buttonCode.select();
+    copyStatus.textContent = 'Copy the selected code manually.';
+  }
+});
+
 const filters = document.querySelectorAll('[data-filter]');
 const gallery = document.querySelector('.gallery');
 const works = galleryData.portfolioItems().filter(work => work.content === 'safe');
