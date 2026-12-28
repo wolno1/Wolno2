@@ -5,6 +5,25 @@
   const account = document.querySelector('[data-account]');
   const discussion = document.querySelector('[data-comments]:not(.artwork-discussion)');
   const artworkDiscussion = window.artFavorites?.discussion;
+  const emoteFiles = [
+    'AbigailJustSmile.png', 'AbigailUgh.gif', 'ChloeHahaha.gif', 'ChloeHohohoh.gif',
+    'ChloeHUH.png', 'ChloeOohohoh.png', 'ChloeSad.png', 'InuApple.png',
+    'InuBlush.png', 'InuBreakItDown.gif', 'InuBurger.png', 'InuCookie.png',
+    'InuCringe.png', 'InuEh.png', 'InuEyes.png', 'InuFried.png',
+    'InuHuh.png', 'InuJumpscare.png', 'InuLoveLoveLove.png', 'InuPat.png',
+    'InuPawn.png', 'InuPlush.png', 'InuPocket.png', 'InuSad.png',
+    'LaikaBlush.png', 'LaikaBoom.gif', 'LaikaBoom_1.gif', 'LaikaDoog.png',
+    'LaikaHappy.png', 'LaikaHide.png', 'LaikaLurk.gif', 'LaikaNERD.png',
+    'LaikaPet.gif', 'LaikaSUS.png', 'MiloBlehBleh.gif', 'MiloCry.png',
+    'MiloEe.png', 'MiloEmbarrassed.png', 'MiloFox.png', 'MiloHaha.png',
+    'MiloJam.gif', 'MiloMato.png', 'MiloPeek.png', 'MiloPet.gif',
+    'MiloQuestion.png', 'MiloShy.png', 'MiloSkirt.png', 'MiloSmug.png',
+    'MiloSob.png', 'MiloStare.png', 'MiloSUS.png', 'OliviaCheer.gif',
+    'RoxANGER.png', 'RoxAngier.png', 'RoxAngy.png', 'RoxNoLike.png',
+    'RoxPeak.png', 'RoxPissed.png', 'RoxStare.png', 'RoxWahWah.png',
+    'SkyeAirFryer.png', 'SkyeSnek.png', 'SkyeSweat.png', 'SkyeWah.png',
+  ];
+  const emotes = new Map(emoteFiles.map(file => [file.split('.')[0].toLowerCase(), file]));
   const navigation = document.querySelector('.nav-session');
   const collections = { Inu: 6, Milo: 2, Abigail: 4, Chloe: 6, Laika: 7, Roxanne: 4, Skye: 3 };
   const portraits = Object.entries(collections).flatMap(([character, count]) =>
@@ -452,7 +471,7 @@
     const page = account.dataset.account;
     const form = account.querySelector('form');
     const status = account.querySelector('.window-body > [role="status"]');
-    const submit = form.querySelector('button');
+    const submit = form.querySelector('button[type="submit"]');
     let busy = false;
     let currentPhoto;
     for (const link of account.querySelectorAll('.guest a[href], .window-body > a[href]')) {
@@ -715,13 +734,99 @@
     return ordered;
   }
 
+  function emoteImage(file) {
+    const image = document.createElement('img');
+    image.src = new URL('assets/images/emoji/' + file, root);
+    image.alt = ':' + file.split('.')[0] + ':';
+    image.title = image.alt;
+    image.className = 'comment-emote';
+    return image;
+  }
+
+  function renderMessage(container, raw) {
+    const text = raw.replace(/<img\b[^>]*>/gi, '[emoji]');
+    let offset = 0;
+    for (const match of text.matchAll(/:([a-z0-9_]+):/gi)) {
+      const file = emotes.get(match[1].toLowerCase());
+      if (!file) continue;
+      container.append(text.slice(offset, match.index), emoteImage(file));
+      offset = match.index + match[0].length;
+    }
+    container.append(text.slice(offset));
+  }
+
+  function setupEmotes(form, text) {
+    const toggle = form.querySelector('.emote-toggle');
+    const picker = form.querySelector('.emote-picker');
+    const search = picker.querySelector('input');
+    const grid = picker.querySelector('.emote-grid');
+    const hint = picker.querySelector('[role="status"]');
+
+    function close() {
+      picker.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    function insert(code) {
+      const start = text.selectionStart;
+      const end = text.selectionEnd;
+      if (text.value.length - (end - start) + code.length > text.maxLength) {
+        hint.textContent = 'This emote would exceed the comment limit.';
+        return;
+      }
+      text.setRangeText(code, start, end, 'end');
+      close();
+      text.focus();
+    }
+
+    toggle.addEventListener('click', () => {
+      if (!picker.hidden) {
+        close();
+        return;
+      }
+      if (!grid.children.length) {
+        for (const file of emoteFiles) {
+          const image = emoteImage(file);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.title = image.alt;
+          button.append(image);
+          button.onclick = () => insert(image.alt);
+          grid.append(button);
+        }
+      }
+      picker.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      search.value = '';
+      hint.textContent = '';
+      for (const button of grid.children) button.hidden = false;
+      search.focus();
+    });
+    search.addEventListener('input', () => {
+      const term = search.value.trim().toLowerCase();
+      for (const button of grid.children) button.hidden = !button.title.toLowerCase().includes(term);
+      hint.textContent = grid.querySelector('button:not([hidden])') ? '' : 'No matching emotes.';
+    });
+    picker.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && event.target === search) event.preventDefault();
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        text.focus();
+      }
+    });
+    return close;
+  }
+
   function setupDiscussion(auth, session, store, db, profile, user, discussion) {
     const list = discussion.querySelector('.comment-list');
     const status = discussion.querySelector('[role="status"]');
     const form = discussion.querySelector('form');
     const text = form.querySelector('textarea');
     const submit = form.querySelector('[type="submit"]');
-    const cancel = form.querySelector('[type="button"]');
+    const cancel = form.querySelector('.comment-cancel');
+    const closeEmotes = setupEmotes(form, text);
     const guest = discussion.querySelector('.guest');
     const profiles = new Map();
     const profileListeners = new Map();
@@ -746,6 +851,7 @@
     }
 
     function resetForm() {
+      closeEmotes();
       target = null;
       editing = false;
       form.reset();
@@ -761,6 +867,7 @@
       button.type = 'button';
       button.textContent = label;
       button.addEventListener('click', () => {
+        closeEmotes();
         target = comment;
         editing = edit;
         text.value = edit ? comment.comentario : '';
@@ -808,7 +915,7 @@
         const message = document.createElement('p');
         message.className = 'message';
         // Legacy image tags are text, never executable HTML.
-        message.textContent = comment.comentario.replace(/<img\b[^>]*>/gi, '[emoji]');
+        renderMessage(message, comment.comentario);
         body.append(message);
         if (canPost) {
           const actions = document.createElement('div');
@@ -960,7 +1067,13 @@
           <label><span>Leave a comment</span><textarea required rows="3" maxlength="2000"></textarea></label>
           <div class="comment-actions">
             <button type="submit" class="cta">Post comment</button>
-            <button type="button" class="aero-button" hidden>Cancel</button>
+            <button type="button" class="aero-button emote-toggle" aria-expanded="false">Emotes</button>
+            <button type="button" class="aero-button comment-cancel" hidden>Cancel</button>
+          </div>
+          <div class="emote-picker" hidden>
+            <input type="search" placeholder="Search emotes" aria-label="Search emotes" autocomplete="off">
+            <div class="emote-grid"></div>
+            <p role="status"></p>
           </div>
         </form>
       </div>`;

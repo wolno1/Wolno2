@@ -96,7 +96,10 @@ window.artFavorites = (() => {
         commentsButton.textContent = 'Comments';
         commentsButton.setAttribute('aria-expanded', 'false');
         commentsButton.onclick = () => setCommentsOpen(discussion.hidden);
-        button.before(commentsButton);
+        const controls = document.createElement('div');
+        controls.className = 'artwork-controls';
+        button.before(controls);
+        controls.append(commentsButton, button, button.nextElementSibling);
         viewer.append(discussion);
       }
       if (!discussion.hidden) discussion.dataset.comments = 'art:' + key;

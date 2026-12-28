@@ -4,7 +4,7 @@
   gap: 12px;
 }
 .account label, .discussion label { display: grid; gap: 5px; }
-.account input, .account select, .discussion textarea {
+.account input, .account select, .discussion textarea, .emote-picker input {
   width: 100%;
   min-width: 0;
   padding: 8px;
@@ -77,6 +77,43 @@
 .account-email, .discussion { overflow-wrap: anywhere; }
 .discussion { margin-top: 12px; }
 .discussion textarea { resize: vertical; }
+.emote-picker {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: #111116;
+}
+.emote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  max-height: 210px;
+  overflow-y: auto;
+  gap: 5px;
+  padding: 3px;
+}
+.emote-grid button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #282530;
+}
+.emote-grid button:hover, .emote-grid button:focus-visible {
+  background: #4b2446;
+  border-color: #ff88ef;
+}
+.comment-emote {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.message .comment-emote:only-child { width: 48px; height: 48px; }
+.message .comment-emote { margin-inline: 2px; }
 .discussion .window-body { display: grid; gap: 12px; }
 .comment-list {
   --indent: clamp(12px, 2.2vw, 26px);
