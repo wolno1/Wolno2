@@ -615,8 +615,12 @@
     const lists = notifications.map(details => details.querySelector('.notification-list'));
     const comments = store.collection(db, 'comentario');
     const key = 'wolno:replies:' + uid;
-    let seen = 0;
-    try { seen = Number(localStorage.getItem(key)) || 0; } catch { /* Storage may be blocked. */ }
+    const readState = store.doc(db, 'lecturas', uid);
+    let previousRead = 0;
+    try { previousRead = Number(localStorage.getItem(key)) || 0; } catch { /* Storage may be blocked. */ }
+    let seen = null;
+    let saving = false;
+    let stopped = false;
     let replies = [];
     let listeners = [];
     let generation = 0;
@@ -652,12 +656,32 @@
       }
     }
 
-    function updateBadge() {
-      if (notifications.some(details => details.open) && replies.length) {
-        seen = Math.max(seen, replies[0].fecha.toMillis());
-        try { localStorage.setItem(key, String(seen)); } catch { /* Keep the session count. */ }
+    async function saveReadTime(timestamp) {
+      if (saving || stopped) return;
+      saving = true;
+      try {
+        await store.runTransaction(db, async tx => {
+          const current = await tx.get(readState);
+          const lastRead = current.data()?.vistoHasta;
+          if (lastRead && (!timestamp || lastRead.toMillis() >= timestamp.toMillis())) return;
+          tx.set(readState, { vistoHasta: timestamp || store.serverTimestamp() });
+        });
+      } catch {
+        for (const list of lists) list.textContent = 'Could not sync read notifications. Reload to retry.';
+      } finally {
+        saving = false;
       }
-      const count = replies.filter(reply => reply.fecha.toMillis() > seen).length;
+    }
+
+    function updateBadge() {
+      if (seen !== null && notifications.some(details => details.open) && replies.length) {
+        const latest = replies[0].fecha;
+        if (latest.toMillis() > seen && !saving) {
+          seen = latest.toMillis();
+          saveReadTime(latest);
+        }
+      }
+      const count = seen === null ? 0 : replies.filter(reply => reply.fecha.toMillis() > seen).length;
       for (const details of notifications) {
         details.querySelector('span').textContent = count ? String(count) : '';
       }
@@ -667,6 +691,17 @@
     function failed() {
       for (const list of lists) list.textContent = 'Unable to load notifications.';
     }
+    const stopReadState = store.onSnapshot(readState, snapshot => {
+      const timestamp = snapshot.data()?.vistoHasta;
+      if (timestamp) {
+        seen = Math.max(seen || 0, timestamp.toMillis());
+        try { localStorage.removeItem(key); } catch { /* Storage may be blocked. */ }
+        updateBadge();
+      } else if (!snapshot.exists()) {
+        // Import the old browser marker once. Without one, start at the server's current time.
+        saveReadTime(previousRead > 0 && previousRead <= Date.now() ? store.Timestamp.fromMillis(previousRead) : null);
+      }
+    }, failed);
     const own = store.query(comments, store.where('userId', '==', uid));
     const stop = store.onSnapshot(own, snapshot => {
       const current = ++generation;
@@ -693,6 +728,8 @@
       }
     }, failed);
     return () => {
+      stopped = true;
+      stopReadState();
       generation++;
       stop();
       listeners.forEach(unsubscribe => unsubscribe());
@@ -1050,7 +1087,7 @@
       <p>Your display name, portrait and comments are public. Firestore stores them with your account ID. Its access rules restrict profile and comment edits to their owners. I can also moderate accounts and comments.</p>
       <p>Reply emails are on by default. I use your verified email address to send you a link when someone replies to your comment. You can turn these emails off under My Profile.</p>
       <p>If you enable browser notifications, I store a Firebase installation ID for that browser to send reply alerts. You can disable them in My Profile or log out on that device.</p>
-      <p>Your browser keeps you signed in and remembers which replies you’ve read. Log out when you’re done on a shared device.</p>`;
+      <p>Your browser keeps you signed in. Firestore saves when you last read your replies so your notification count stays in sync across devices. Log out when you’re done on a shared device.</p>`;
     account.querySelector('.window-body').append(privacy);
   }
   if (account?.dataset.account === 'register') setupPortraitPicker(account.querySelector('form'));

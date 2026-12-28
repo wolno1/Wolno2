@@ -51,6 +51,15 @@ service cloud.firestore {
         && request.resource.data.emailRespuestas is bool;
     }
 
+    match /lecturas/{uid} {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['vistoHasta'])
+        && request.resource.data.vistoHasta is timestamp
+        && request.resource.data.vistoHasta <= request.time
+        && (resource == null || request.resource.data.vistoHasta >= resource.data.vistoHasta);
+    }
+
     match /configuracion/notificaciones {
       // Only an administrator can publish the public Web Push key.
       allow get: if request.auth != null;

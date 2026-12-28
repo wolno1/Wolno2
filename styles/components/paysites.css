@@ -73,33 +73,49 @@
 }
 
 /* Ko-fi Button */
-.kofi-btn {
-    background: linear-gradient(135deg, 
-        rgba(255, 90, 22, 0.9) 0%, 
-        rgba(255, 122, 32, 0.9) 100%);
-    color: #ffffff;
+.paysite-btn.kofi-btn {
+    width: auto;
+    height: 36px;
+    padding: 0 12px 0 10px;
+    gap: 9px;
+    border-radius: 5px;
+    border: 1px solid #15131f;
+    background: var(--aero-pink);
+    color: #21001b;
+    font: bold 13px/1 Verdana, sans-serif;
+    text-shadow: 0 1px #fff8;
+    box-shadow: inset 1px 1px #ffffffaa, 2px 2px #060608;
+    transition: none;
 }
 
-.kofi-btn::before {
-    background: linear-gradient(135deg, 
-        rgba(255, 90, 22, 1) 0%, 
-        rgba(255, 122, 32, 1) 100%);
-}
+.kofi-btn::before { content: none; }
+.kofi-btn:hover { background: var(--silver); }
+.kofi-btn:active { transform: translateY(1px); box-shadow: inset 2px 2px #1116; }
+.kofi-btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 
-.kofi-btn:hover {
-    transform: translateY(-2px) scale(1.05);
-    box-shadow: 
-        0 6px 25px rgba(255, 90, 22, 0.4),
-        0 4px 12px rgba(0, 0, 0, 0.2);
-    border-color: rgba(255, 255, 255, 0.2);
+.kofi-cup {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 14px;
+    border: 1px solid #19001b;
+    border-radius: 2px 2px 6px 6px;
+    color: #bd007f;
+    background: #fff;
+    font: bold 11px/1 Arial, sans-serif;
+    text-shadow: none;
 }
-
-.kofi-btn:hover::before {
-    opacity: 1;
-}
-
-.kofi-btn:active {
-    transform: translateY(-1px) scale(1.02);
+.kofi-cup::after {
+    position: absolute;
+    content: "";
+    top: 2px;
+    left: 100%;
+    width: 5px;
+    height: 7px;
+    border: 2px solid #19001b;
+    border-left: 0;
+    border-radius: 0 4px 4px 0;
 }
 
 /* SVG Styling */
