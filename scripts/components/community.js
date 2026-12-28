@@ -34,6 +34,7 @@
     apiKey: 'AIzaSyCCrqVgcHX27jwdGO_CWDilexxN-4q7Q9Q',
     authDomain: 'wolno-ee25d.firebaseapp.com',
     projectId: 'wolno-ee25d',
+    messagingSenderId: '394350721353',
     appId: '1:394350721353:web:210ca6a661671a6ba0c298'
   };
 
