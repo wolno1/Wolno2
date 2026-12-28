@@ -14,11 +14,13 @@
 <link rel="stylesheet" href="styles/components/navigation.css">
 <link rel="stylesheet" href="styles/components/footer.css">
 <link rel="stylesheet" href="styles/components/community.css">
+<link rel="stylesheet" href="styles/components/favorites.css">
 <link rel="stylesheet" href="styles/pages/home.css">
 <script src="scripts/components/navigation.js" defer></script>
 <script src="scripts/components/external-links.js" defer></script>
 <script src="scripts/components/cursor.js" defer></script>
 <script src="scripts/components/footer.js" defer></script>
+<script src="scripts/components/favorites.js" defer></script>
 <script src="scripts/components/community.js" defer></script>
 <script src="scripts/data/portfolio-data.js" defer></script>
 <script src="scripts/data/notebook-data.js" defer></script>
@@ -48,6 +50,7 @@
             </details>
             <div class="comment-actions">
               <a href="pages/auth/profile">My profile</a>
+              <a href="pages/favorites">♥ Favorites</a>
               <button type="button" class="aero-button logout">Log out</button>
             </div>
           </div>
@@ -190,7 +193,7 @@
   <div data-component="footer"></div>
 <dialog aria-labelledby="art-title">
   <img alt="">
-  <form method="dialog"><b id="art-title"></b><button class="aero-button">Close</button></form>
+  <form method="dialog"><b id="art-title"></b><button type="button" class="aero-button favorite-toggle"></button><button class="aero-button">Close</button></form>
 </dialog>
 </body>
 </html>

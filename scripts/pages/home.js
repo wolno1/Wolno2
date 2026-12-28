@@ -50,6 +50,7 @@ const works = galleryData.portfolioItems().filter(work => work.content === 'safe
 const viewer = document.querySelector('dialog');
 const fullImage = viewer.querySelector('img');
 const title = document.getElementById('art-title');
+viewer.addEventListener('close', () => artFavorites.close());
 
 function showRecentWorks(filter) {
   const tag = filter.dataset.filter;
@@ -61,6 +62,7 @@ function showRecentWorks(filter) {
     const button = document.createElement('button');
     button.className = 'art';
     button.type = 'button';
+    artFavorites.mark(button, work.src);
     const description = document.createElement('template');
     description.innerHTML = work.descriptionHtml || '';
     const caption = work.title || description.content.textContent.split(', ArtFight')[0].trim()
@@ -77,6 +79,7 @@ function showRecentWorks(filter) {
       title.textContent = caption;
       fullImage.alt = work.alt;
       fullImage.src = work.src;
+      artFavorites.show(viewer.querySelector('.favorite-toggle'), work.src);
       viewer.showModal();
     });
     gallery.append(button);

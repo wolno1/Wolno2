@@ -64,6 +64,47 @@ service cloud.firestore {
         && request.resource.data.activado == request.time;
     }
 
+    function favoritePath(uid, work) {
+      return /databases/$(database)/documents/favoritos/$(uid)/obras/$(work);
+    }
+
+    function countPath(work) {
+      return /databases/$(database)/documents/conteosFavoritos/$(work);
+    }
+
+    function validWork(work) {
+      return work.size() <= 512
+        && work.matches('(portfolio|notebook|wiki%2Fgallery)%2F[^/]+[.](png|jpg|jpeg|jfif|gif|webp|avif)');
+    }
+
+    function previousCount(work) {
+      return exists(countPath(work)) ? get(countPath(work)).data.total : 0;
+    }
+
+    match /favoritos/{uid}/obras/{work} {
+      allow read: if owner(uid);
+      allow create: if active(uid) && validWork(work)
+        && request.resource.data.keys().hasOnly(['fecha', 'wiki'])
+        && request.resource.data.fecha == request.time
+        && request.resource.data.wiki in ['', 'abigail', 'chloe', 'inu', 'laika', 'milo', 'roxanne', 'skye']
+        && getAfter(countPath(work)).data.total == previousCount(work) + 1;
+      allow delete: if owner(uid)
+        && getAfter(countPath(work)).data.total == previousCount(work) - 1;
+    }
+
+    match /conteosFavoritos/{work} {
+      allow get: if true;
+      allow create, update: if request.auth != null && validWork(work)
+        && request.resource.data.keys().hasOnly(['total'])
+        && request.resource.data.total is int && request.resource.data.total >= 0
+        && ((!exists(favoritePath(request.auth.uid, work))
+             && existsAfter(favoritePath(request.auth.uid, work))
+             && request.resource.data.total == previousCount(work) + 1)
+            || (exists(favoritePath(request.auth.uid, work))
+                && !existsAfter(favoritePath(request.auth.uid, work))
+                && request.resource.data.total == previousCount(work) - 1));
+    }
+
     match /perfiles/{uid} {
       allow get: if true;
       allow create: if owner(uid) && validProfile(uid)

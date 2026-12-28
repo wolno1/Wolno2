@@ -1,0 +1,65 @@
+.favorite-toggle {
+  justify-self: center;
+  min-width: 56px;
+  min-height: 35px;
+  font-size: 16px;
+  color: #a50078;
+  white-space: nowrap;
+}
+.favorite-toggle.is-favorite, .notebook-toolbar .favorite-toggle.is-favorite {
+  color: #1c0719;
+  background: var(--aero-pink);
+}
+.favorite-toggle:disabled { cursor: default; opacity: .65; }
+.favorite-error { color: #ffb3c6; font-size: 12px; }
+[data-favorite].is-favorite:not(.favorite-toggle) { position: relative; }
+[data-favorite].is-favorite:not(.favorite-toggle)::before {
+  content: '♥';
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  z-index: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: #ff70e2;
+  font-size: 17px;
+  border-radius: 50%;
+  background: #100d16e6;
+}
+.lightbox-caption .favorite-toggle { margin-bottom: 6px; }
+.lightbox-figure:has(.favorite-toggle) > img { max-height: 65dvh; }
+.notebook-lightbox .favorite-toggle { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); }
+.notebook-lightbox:has(.favorite-toggle) img { max-height: calc(100dvh - 120px); }
+.notebook-toolbar .favorite-toggle { font-size: 16px; }
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(165px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.favorite-card {
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  color: #f3f2fa;
+  background: #111116;
+  text-align: left;
+  align-self: start;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.5;
+  padding-bottom: 8px;
+}
+.favorite-card img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.favorite-card span { display: block; padding: 8px 8px 0; }
+.favorite-card:hover { border-color: var(--pink); }
+.favorite-source { display: inline-block; margin-top: 5px; }
+@media (max-width: 640px) {
+  .favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lightbox-figure:has(.favorite-toggle) > img { max-height: 58dvh; }
+  dialog:has(.favorite-toggle) form { flex-wrap: wrap; }
+  dialog:has(.favorite-toggle) form b { flex-basis: 100%; }
+}

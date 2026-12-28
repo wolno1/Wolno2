@@ -15,6 +15,7 @@
     entries.forEach((entry,index) => {
       const button = document.createElement('button');
       button.type='button'; button.className='notebook-index-card';
+      artFavorites.mark(button, artworkSource(entry.image));
       const img=document.createElement('img'); img.src=galleryData.notebookThumbnail(entry); img.alt=''; img.loading='lazy';
       img.onerror=()=>{img.onerror=null;img.src=artworkSource(entry.image);};
       const artist=document.createElement('span'); artist.textContent=entry.artist;
@@ -124,6 +125,7 @@
     $('entryDescription').textContent=e.description||''; renderSocials(e.socials);
     const src=displaySource(e), alt=`Drawing of ${e.characters.join(', ')} by ${e.artist}`;
     const originalSrc=artworkSource(e.image), downloadButton=$('notebookDownloadButton');
+    document.querySelectorAll('.favorite-toggle').forEach(button => artFavorites.show(button, originalSrc));
     downloadButton.href=originalSrc;
     downloadButton.setAttribute('aria-label',`Open the full-size drawing by ${e.artist}`);
     loadCurrentArtwork(src,alt,index);

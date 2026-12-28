@@ -127,6 +127,7 @@
     const firebase = app.initializeApp(config);
     const session = auth.getAuth(firebase);
     const db = store.getFirestore(firebase);
+    window.artFavorites?.connect(auth, session, store, db);
     const profile = uid => store.doc(db, 'perfiles', uid);
     const user = uid => store.doc(db, 'user', uid);
     const preferences = uid => store.doc(db, 'preferencias', uid);
@@ -458,6 +459,7 @@
 
     async function showProfile(current) {
       account.querySelector('.logout').hidden = !current;
+      account.querySelector('.profile-favorites').hidden = !current;
       account.querySelector('.guest').hidden = !!current;
       form.hidden = true;
       if (!current) return;

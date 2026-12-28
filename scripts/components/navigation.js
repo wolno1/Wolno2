@@ -76,6 +76,7 @@
                 <img class="avatar" alt="">
                 <strong></strong>
             </a>
+            <a class="nav-favorites" aria-label="My favorites" title="My favorites">♥</a>
             <details class="notifications">
                 <summary>Notifications <span></span></summary>
                 <div class="notification-list"></div>
@@ -84,6 +85,9 @@
         </div>`;
     session.querySelector('.nav-login').href = new URL(local ? 'pages/auth/login.html' : 'pages/auth/login', root);
     session.querySelector('.account-summary').href = new URL(local ? 'pages/auth/profile.html' : 'pages/auth/profile', root);
+    const favorites = session.querySelector('.nav-favorites');
+    favorites.href = new URL(local ? 'pages/favorites.html' : 'pages/favorites', root);
+    if (page === 'favorites') favorites.setAttribute('aria-current', 'page');
     navigation.append(session);
     document.querySelector('[data-component="navigation"]').replaceChildren(header, navigation);
 })();

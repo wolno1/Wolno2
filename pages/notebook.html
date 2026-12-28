@@ -7,6 +7,7 @@
     <link rel="icon" type="image/x-icon" href="../assets/images/site/icon.jpg">
     <link rel="stylesheet" href="../styles/global.css">
     <link rel="stylesheet" href="../styles/components/navigation.css">
+    <link rel="stylesheet" href="../styles/components/favorites.css">
     <link rel="stylesheet" href="../styles/components/footer.css">
     <link rel="stylesheet" href="../styles/components/paysites.css">
     <link rel="stylesheet" href="../styles/pages/notebook.css">
@@ -27,6 +28,7 @@
                 <div class="notebook-toolbar-actions">
                     <button class="notebook-index-toggle" id="notebookIndexToggle" type="button" aria-expanded="false" aria-controls="notebookIndex">Browse all drawings</button>
                     <button class="notebook-share-button" id="notebookShareButton" type="button">Copy share link</button>
+                    <button class="favorite-toggle" type="button"></button>
                     <a class="notebook-download-button" id="notebookDownloadButton" href="#" target="_blank" rel="noopener">Open full size</a>
                 </div>
                 <p class="notebook-count" id="notebookCount" aria-live="polite"></p>
@@ -79,11 +81,13 @@
     <div class="notebook-lightbox" id="notebookLightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Enlarged drawing">
         <button class="notebook-lightbox-close" type="button" aria-label="Close enlarged drawing">&times;</button>
         <img id="notebookLightboxImage" src="" alt="">
+        <button class="aero-button favorite-toggle" type="button"></button>
     </div>
 
     <div data-component="footer"></div>
     <div class="paysite-buttons"></div>
     <script src="../scripts/components/navigation.js" defer></script>
+    <script src="../scripts/components/favorites.js" defer></script>
     <script src="../scripts/components/community.js" defer></script>
     <script src="../scripts/components/external-links.js" defer></script>
     <script src="../scripts/components/cursor.js" defer></script>

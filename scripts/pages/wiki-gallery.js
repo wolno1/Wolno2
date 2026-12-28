@@ -12,6 +12,7 @@
     <button class="aero-button lightbox-nav lightbox-prev" aria-label="Previous image">❮</button>
     <figure class="lightbox-figure">
       <img alt="">
+      <button class="aero-button favorite-toggle" type="button"></button>
       <figcaption class="lightbox-caption"></figcaption>
     </figure>
     <button class="aero-button lightbox-nav lightbox-next" aria-label="Next image">❯</button>`;
@@ -25,6 +26,7 @@
     current = (index + images.length) % images.length;
     const image = images[current];
     fullImage.src = image.dataset.full || image.src;
+    artFavorites.show(viewer.querySelector('.favorite-toggle'), fullImage.src);
     fullImage.alt = image.alt;
     const credit = image.closest('figure').querySelector('figcaption');
     caption.replaceChildren(...Array.from(credit.childNodes, node => node.cloneNode(true)));
@@ -36,6 +38,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'gallery-item-button';
+    artFavorites.mark(button, image.dataset.full || image.src);
     button.setAttribute('aria-label', 'View ' + (image.alt || slot.dataset.label));
     slot.replaceWith(button);
     button.append(slot);
@@ -46,6 +49,7 @@
   });
 
   viewer.querySelector('.lightbox-close').addEventListener('click', () => viewer.close());
+  viewer.addEventListener('close', () => artFavorites.close());
   viewer.querySelector('.lightbox-prev').addEventListener('click', () => show(current - 1));
   viewer.querySelector('.lightbox-next').addEventListener('click', () => show(current + 1));
   viewer.querySelectorAll('.lightbox-nav').forEach(button => { button.hidden = images.length === 1; });

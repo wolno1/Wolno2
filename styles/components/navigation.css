@@ -73,6 +73,7 @@
 .account-summary .avatar { width: 27px; height: 27px; object-fit: contain; }
 .account-summary strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-session .account-summary:hover { color: #fff; background: #4a2545; }
+.nav-session .nav-favorites { padding: 3px 8px; font-size: 17px; line-height: 1.4; color: #91006d; }
 .nav-session .notifications { position: relative; }
 .notifications summary {
   cursor: pointer;

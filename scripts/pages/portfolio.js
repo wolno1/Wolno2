@@ -66,7 +66,17 @@
         });
 
         setupLightbox(lightbox, state);
+        const requested = new URLSearchParams(location.search).get('art');
+        const selected = state.items.find(item => item.file === requested && state.content.has(item.content));
+        if (selected) {
+            state.mode = 'all';
+            filterPanel.querySelector('[name="portfolioMode"][value="all"]').checked = true;
+        }
         render();
+        if (selected) {
+            const index = state.visibleItems.indexOf(selected);
+            if (index >= 0) openLightbox(state, index, grid.querySelectorAll('.portfolio-item-button')[index]);
+        }
     });
 
     function renderFilterOptions(container, state, onChange) {
@@ -124,6 +134,7 @@
                 button.type = 'button';
                 button.className = 'portfolio-item-button';
                 button.dataset.date = item.displayDate;
+                artFavorites.mark(button, item.src);
                 button.setAttribute('aria-label', `Open artwork from ${item.displayDate}`);
                 button.addEventListener('click', () => openLightbox(state, index, button));
                 const image = document.createElement('img');
@@ -204,6 +215,7 @@
             if (!item) return;
             image.src = item.src;
             image.alt = item.alt;
+            artFavorites.show(lightbox.querySelector('.favorite-toggle'), item.src);
             if (item.descriptionHtml) {
                 description.innerHTML = item.descriptionHtml;
             } else {
@@ -220,6 +232,7 @@
             render();
         };
         const closeLightbox = () => {
+            artFavorites.close();
             lightbox.classList.remove('active');
             lightbox.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('portfolio-lightbox-open');

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Favorites | Wolno</title>
+  <link rel="icon" href="../assets/images/site/icon.jpg">
+  <link rel="stylesheet" href="../styles/global.css">
+  <link rel="stylesheet" href="../styles/components/navigation.css">
+  <link rel="stylesheet" href="../styles/components/footer.css">
+  <link rel="stylesheet" href="../styles/components/lightbox.css">
+  <link rel="stylesheet" href="../styles/components/favorites.css">
+</head>
+<body>
+  <div data-component="navigation"></div>
+  <main class="main-content">
+    <section class="window">
+      <h1 class="window-head">MY FAVORITES</h1>
+      <div class="window-body">
+        <p id="favorites-status" role="status">Loading favorites…</p>
+        <a class="cta" id="favorites-login" href="auth/login" hidden>Log in to see your favorites</a>
+        <div class="favorites-grid"></div>
+      </div>
+    </section>
+  </main>
+  <dialog class="wiki-lightbox" aria-label="Favorite artwork">
+    <button type="button" class="aero-button lightbox-close" aria-label="Close">×</button>
+    <figure class="lightbox-figure">
+      <img alt="">
+      <button class="aero-button favorite-toggle" type="button"></button>
+      <figcaption class="lightbox-caption">
+        <p></p>
+        <a class="favorite-source"></a>
+      </figcaption>
+    </figure>
+  </dialog>
+  <div data-component="footer"></div>
+  <script src="../scripts/components/navigation.js" defer></script>
+  <script src="../scripts/components/external-links.js" defer></script>
+  <script src="../scripts/components/cursor.js" defer></script>
+  <script src="../scripts/components/footer.js" defer></script>
+  <script src="../scripts/data/portfolio-data.js" defer></script>
+  <script src="../scripts/data/notebook-data.js" defer></script>
+  <script src="../scripts/gallery.js" defer></script>
+  <script src="../scripts/components/favorites.js" defer></script>
+  <script src="../scripts/pages/favorites.js" defer></script>
+  <script src="../scripts/components/community.js" defer></script>
+</body>
+</html>
