@@ -145,8 +145,10 @@ dialog form { display: flex; align-items: center; justify-content: space-between
 
 }
 @media (max-width: 640px) {
-  .layout { grid-template-columns: minmax(0, 1fr); padding: 8px; }
-  .home-sidebar { order: 1; grid-template-columns: 1fr 1fr; }
+  .layout { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px; }
+  .home-sidebar { display: contents; }
+  .home-content { grid-column: 1 / -1; }
+  .home-sidebar > :not(.home-account) { order: 1; }
   .filters a { margin: 0; }
   .filters button { padding: 8px; }
   .profile img { height: 80px; }

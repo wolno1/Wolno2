@@ -100,6 +100,8 @@
   border: 1px solid var(--line);
   box-shadow: 2px 2px #060608;
 }
+.notification-list a { overflow-wrap: anywhere; }
+.notification-list time { display: block; margin-top: 2px; color: var(--text-muted); font-size: 11px; }
 .site-navigation .notification-list a {
   display: block;
   padding: 6px;

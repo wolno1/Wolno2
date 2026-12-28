@@ -161,44 +161,50 @@
   }
 
   function setupNavigation(auth, session, store, db, profile) {
-    const panel = navigation.querySelector('.signed-in');
-    const details = panel.querySelector('.notifications');
+    const panels = [...document.querySelectorAll('.signed-in')];
+    const notifications = panels.map(panel => panel.querySelector('.notifications'));
     const login = navigation.querySelector('.nav-login');
-    const name = panel.querySelector('strong');
-    const avatar = panel.querySelector('.avatar');
     let stopNotifications;
     let stopProfile;
     if (discussion) login.href = accountUrl('login');
+
+    function showIdentity(info) {
+      for (const panel of panels) {
+        displayName(panel.querySelector('strong'), info?.nombreUsuario || 'My profile');
+        setAvatar(panel.querySelector('.avatar'), info?.foto);
+      }
+    }
+
     auth.onAuthStateChanged(session, current => {
       stopNotifications?.();
       stopProfile?.();
       login.hidden = !!current || account?.dataset.account === 'home';
       navigation.hidden = !current && login.hidden;
-      panel.hidden = !current;
-      details.open = false;
-      details.querySelector('span').textContent = '';
-      details.querySelector('.notification-list').replaceChildren();
-      displayName(name, 'My profile');
-      setAvatar(avatar, null);
+      for (const panel of panels) panel.hidden = !current;
+      for (const details of notifications) {
+        details.open = false;
+        details.querySelector('span').textContent = '';
+        details.querySelector('.notification-list').replaceChildren();
+      }
+      showIdentity();
       if (!current) return;
       stopProfile = store.onSnapshot(profile(current.uid), snapshot => {
-        const info = snapshot.data();
-        displayName(name, info?.nombreUsuario || 'My profile');
-        setAvatar(avatar, info?.foto);
-      }, () => displayName(name, 'My profile'));
-      stopNotifications = watchReplies(store, db, current.uid, details);
+        showIdentity(snapshot.data());
+      }, () => showIdentity());
+      stopNotifications = watchReplies(store, db, profile, current.uid, notifications);
     });
-    panel.querySelector('.logout').addEventListener('click', async event => {
-      const button = event.currentTarget;
-      button.disabled = true;
-      try {
-        await auth.signOut(session);
-      } catch {
-        button.textContent = 'Retry logout';
-      } finally {
-        button.disabled = false;
-      }
-    });
+    for (const button of document.querySelectorAll('.logout')) {
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+          await auth.signOut(session);
+        } catch {
+          button.textContent = 'Retry logout';
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
   }
 
   function setupAccount(auth, session, store, profile, user, saveProfile, claim) {
@@ -208,7 +214,7 @@
     const submit = form.querySelector('button');
     let busy = false;
     let currentPhoto;
-    for (const link of account.querySelectorAll('a[href]')) {
+    for (const link of account.querySelectorAll('.guest a[href], .window-body > a[href]')) {
       link.href = accountUrl(link.getAttribute('href'));
     }
 
@@ -239,7 +245,8 @@
 
     auth.onAuthStateChanged(session, current => {
       if (page === 'home') {
-        account.hidden = !!current;
+        account.querySelector('.window-head').textContent = current ? 'MY PROFILE' : 'LOG IN';
+        form.hidden = !!current;
         submit.disabled = false;
         status.textContent = '';
         return;
@@ -252,14 +259,6 @@
         location.replace(accountUrl('profile'));
       } else {
         submit.disabled = false;
-      }
-    });
-
-    account.querySelector('.logout')?.addEventListener('click', async () => {
-      try {
-        await auth.signOut(session);
-      } catch (error) {
-        status.textContent = errorMessage(error);
       }
     });
 
@@ -338,9 +337,8 @@
     return url;
   }
 
-  function watchReplies(store, db, uid, details) {
-    const list = details.querySelector('.notification-list');
-    const badge = details.querySelector('span');
+  function watchReplies(store, db, profile, uid, notifications) {
+    const lists = notifications.map(details => details.querySelector('.notification-list'));
     const comments = store.collection(db, 'comentario');
     const key = 'wolno:replies:' + uid;
     let seen = 0;
@@ -348,20 +346,52 @@
     let replies = [];
     let listeners = [];
     let generation = 0;
-    list.textContent = 'Loading…';
+    const authors = new Map();
+    for (const list of lists) list.textContent = 'Loading…';
+
+    function authorName(id) {
+      if (!authors.has(id)) {
+        authors.set(id, store.getDoc(profile(id))
+          .then(snapshot => snapshot.data()?.nombreUsuario || 'Someone')
+          .catch(() => 'Someone'));
+      }
+      return authors.get(id);
+    }
+
+    function showReplies() {
+      for (const list of lists) {
+        list.replaceChildren();
+        for (const reply of replies) {
+          const link = document.createElement('a');
+          link.href = replyUrl(reply);
+          const name = document.createElement('strong');
+          name.textContent = 'Someone';
+          authorName(reply.userId).then(author => displayName(name, author));
+          const date = document.createElement('time');
+          const timestamp = new Date(reply.fecha.toMillis());
+          date.dateTime = timestamp.toISOString();
+          date.textContent = timestamp.toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' });
+          link.append(name, ' replied to your comment', date);
+          list.append(link);
+        }
+        if (!replies.length) list.textContent = 'No replies yet.';
+      }
+    }
 
     function updateBadge() {
-      if (details.open && replies.length) {
+      if (notifications.some(details => details.open) && replies.length) {
         seen = Math.max(seen, replies[0].fecha.toMillis());
         try { localStorage.setItem(key, String(seen)); } catch { /* Keep the session count. */ }
       }
       const count = replies.filter(reply => reply.fecha.toMillis() > seen).length;
-      badge.textContent = count ? String(count) : '';
+      for (const details of notifications) {
+        details.querySelector('span').textContent = count ? String(count) : '';
+      }
     }
-    details.ontoggle = updateBadge;
+    for (const details of notifications) details.ontoggle = updateBadge;
 
     function failed() {
-      list.textContent = 'Unable to load notifications.';
+      for (const list of lists) list.textContent = 'Unable to load notifications.';
     }
     const own = store.query(comments, store.where('userId', '==', uid));
     const stop = store.onSnapshot(own, snapshot => {
@@ -371,7 +401,7 @@
       const ids = snapshot.docs.filter(doc => doc.data().seccionId).map(doc => doc.id);
       const batches = new Map();
       if (!ids.length) {
-        list.textContent = 'No replies yet.';
+        for (const list of lists) list.textContent = 'No replies yet.';
         replies = [];
         updateBadge();
       }
@@ -383,14 +413,7 @@
           batches.set(start, results.docs.map(doc => ({ ...doc.data(), id: doc.id }))
             .filter(reply => reply.userId !== uid && reply.seccionId && reply.fecha));
           replies = [...batches.values()].flat().sort((a, b) => b.fecha.toMillis() - a.fecha.toMillis());
-          list.replaceChildren();
-          for (const reply of replies) {
-            const link = document.createElement('a');
-            link.href = replyUrl(reply);
-            link.textContent = reply.comentario.replace(/<img\b[^>]*>/gi, '[emoji]').slice(0, 90);
-            list.append(link);
-          }
-          if (!replies.length) list.textContent = 'No replies yet.';
+          showReplies();
           updateBadge();
         }, failed));
       }
@@ -399,7 +422,7 @@
       generation++;
       stop();
       listeners.forEach(unsubscribe => unsubscribe());
-      details.ontoggle = null;
+      for (const details of notifications) details.ontoggle = null;
     };
   }
 
