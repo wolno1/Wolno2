@@ -245,13 +245,11 @@
 
     async function enable(current, vapidKey) {
       // Permission must be requested directly from the user's click, especially on iOS.
-      const permission = await Notification.requestPermission();
+      const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
       if (permission !== 'granted' || session.currentUser !== current) return false;
       const api = await loadMessaging();
       const messaging = api.getMessaging(firebase);
-      const registration = await navigator.serviceWorker.register(new URL('firebase-messaging-sw.js', root), {
-        scope: new URL('firebase-cloud-messaging-push-scope/', root).pathname
-      });
+      // The SDK waits for /firebase-messaging-sw.js to activate before subscribing.
       const fid = await new Promise((resolve, reject) => {
         const stop = api.onRegistered(messaging, id => {
           clearTimeout(timer);
@@ -260,9 +258,9 @@
         });
         const timer = setTimeout(() => {
           stop();
-          reject(new Error('Registration timed out'));
+          reject(new Error('registration-timeout'));
         }, 20000);
-        api.register(messaging, { vapidKey, serviceWorkerRegistration: registration }).catch(error => {
+        api.register(messaging, { vapidKey }).catch(error => {
           clearTimeout(timer);
           stop();
           reject(error);
@@ -276,6 +274,23 @@
       await batch.commit();
       localStorage.setItem(key(current.uid), fid);
       return true;
+    }
+
+    function notificationError(error) {
+      if (error.code === 'permission-denied') {
+        return 'The browser allowed notifications, but Firestore could not save this device. Check the device access rules.';
+      }
+      if (error.code === 'messaging/failed-service-worker-registration' || error.name === 'InvalidStateError') {
+        return 'The notification service could not start. Reload the page and try again.';
+      }
+      if (error.code === 'messaging/fid-registration-failed' || error.code?.startsWith('installations/')) {
+        return 'Firebase could not register this browser. Check the FCM Registration API and the Web Push key.';
+      }
+      if (error.name === 'NotAllowedError' || error.code === 'messaging/permission-blocked') {
+        return 'Allow notifications for wolno.art in your browser settings, then try again.';
+      }
+      if (error.message === 'registration-timeout') return 'Device registration timed out. Try again.';
+      return 'Could not update notifications. Please try again.';
     }
 
     function setup() {
@@ -333,9 +348,9 @@
             enabled = await enable(current, vapidKey);
           }
           showState();
-        } catch {
+        } catch (error) {
           button.disabled = false;
-          status.textContent = 'Could not update notifications. Please try again.';
+          status.textContent = notificationError(error);
         }
       });
     }
