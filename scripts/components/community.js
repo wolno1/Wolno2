@@ -4,6 +4,7 @@
   const root = new URL('../../', document.currentScript.src);
   const account = document.querySelector('[data-account]');
   const discussion = document.querySelector('[data-comments]');
+  const navigation = document.querySelector('.nav-session');
   const collections = { Inu: 6, Milo: 2, Abigail: 4, Chloe: 6, Laika: 7, Roxanne: 4, Skye: 3 };
   const portraits = Object.entries(collections).flatMap(([character, count]) =>
     Array.from({ length: count }, (_, index) => character.toLowerCase() + (index ? index + 1 : ''))
@@ -27,6 +28,11 @@
     if (url) image.src = url;
     else image.removeAttribute('src');
     image.hidden = !url;
+  }
+
+  function displayName(element, name) {
+    element.textContent = name;
+    element.classList.toggle('webmaster-name', name.toLowerCase() === 'wolno');
   }
 
   function setupPortraitPicker(form, selected) {
@@ -107,6 +113,7 @@
       'auth/invalid-credential': 'Check your email and password.',
       'auth/weak-password': 'Choose a stronger password.',
       'auth/too-many-requests': 'Too many attempts. Please try again later.',
+      'name-taken': 'This display name is already taken. Choose another one.',
       'permission-denied': 'You do not have permission to do that. Check your account status.'
     };
     return messages[error.code] || 'Could not complete the request. Please try again.';
@@ -122,65 +129,91 @@
     const db = store.getFirestore(firebase);
     const profile = uid => store.doc(db, 'perfiles', uid);
     const user = uid => store.doc(db, 'user', uid);
+    const claim = name => store.doc(db, 'nombres', name.toLowerCase());
 
     async function saveProfile(uid, name, photo) {
-      const batch = store.writeBatch(db);
-      if (!(await store.getDoc(user(uid))).exists()) {
-        batch.set(user(uid), {
-          userId: uid, creado: store.serverTimestamp(), baneado: false, motivoBaneo: ''
-        });
-      }
-      batch.set(profile(uid), { nombreUsuario: name, foto: photo });
-      await batch.commit();
+      await store.runTransaction(db, async tx => {
+        const [privateData, current, requested] = await Promise.all([
+          tx.get(user(uid)), tx.get(profile(uid)), tx.get(claim(name))
+        ]);
+        if (requested.exists() && requested.data().uid !== uid) throw { code: 'name-taken' };
+        const previous = current.data()?.nombreUsuario;
+        if (previous && previous.toLowerCase() !== name.toLowerCase()) {
+          const old = await tx.get(claim(previous));
+          if (old.data()?.uid === uid) tx.delete(claim(previous));
+        }
+        if (!privateData.exists()) {
+          tx.set(user(uid), {
+            userId: uid, creado: store.serverTimestamp(), baneado: false, motivoBaneo: ''
+          });
+        }
+        if (!requested.exists()) tx.set(claim(name), { uid });
+        tx.set(profile(uid), { nombreUsuario: name, foto: photo });
+      });
     }
 
+    setupNavigation(auth, session, store, db, profile);
     if (account) {
-      setupAccount(auth, session, store, db, profile, user, saveProfile);
-    } else {
+      setupAccount(auth, session, store, profile, user, saveProfile, claim);
+    } else if (discussion) {
       setupDiscussion(auth, session, store, db, profile, user);
     }
   }
 
-  function setupAccount(auth, session, store, db, profile, user, saveProfile) {
+  function setupNavigation(auth, session, store, db, profile) {
+    const panel = navigation.querySelector('.signed-in');
+    const details = panel.querySelector('.notifications');
+    const login = navigation.querySelector('.nav-login');
+    const name = panel.querySelector('strong');
+    const avatar = panel.querySelector('.avatar');
+    let stopNotifications;
+    let stopProfile;
+    if (discussion) login.href = accountUrl('login');
+    auth.onAuthStateChanged(session, current => {
+      stopNotifications?.();
+      stopProfile?.();
+      login.hidden = !!current || account?.dataset.account === 'home';
+      navigation.hidden = !current && login.hidden;
+      panel.hidden = !current;
+      details.open = false;
+      details.querySelector('span').textContent = '';
+      details.querySelector('.notification-list').replaceChildren();
+      displayName(name, 'My profile');
+      setAvatar(avatar, null);
+      if (!current) return;
+      stopProfile = store.onSnapshot(profile(current.uid), snapshot => {
+        const info = snapshot.data();
+        displayName(name, info?.nombreUsuario || 'My profile');
+        setAvatar(avatar, info?.foto);
+      }, () => displayName(name, 'My profile'));
+      stopNotifications = watchReplies(store, db, current.uid, details);
+    });
+    panel.querySelector('.logout').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        await auth.signOut(session);
+      } catch {
+        button.textContent = 'Retry logout';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  function setupAccount(auth, session, store, profile, user, saveProfile, claim) {
     const page = account.dataset.account;
     const form = account.querySelector('form');
     const status = account.querySelector('[role="status"]');
     const submit = form.querySelector('button');
     let busy = false;
-    let stopNotifications;
     let currentPhoto;
     for (const link of account.querySelectorAll('a[href]')) {
       link.href = accountUrl(link.getAttribute('href'));
     }
 
-    async function showHomeAccount(current) {
-      stopNotifications?.();
-      const panel = account.querySelector('.signed-in');
-      const details = panel.querySelector('.notifications');
-      panel.hidden = !current;
-      form.hidden = !!current;
-      submit.disabled = false;
-      details.open = false;
-      details.querySelector('span').textContent = '';
-      details.querySelector('.notification-list').replaceChildren();
-      panel.querySelector('strong').textContent = 'My account';
-      setAvatar(panel.querySelector('.avatar'), null);
-      if (!current) return;
-      try {
-        const snapshot = await store.getDoc(profile(current.uid));
-        if (session.currentUser !== current) return;
-        const info = snapshot.data();
-        panel.querySelector('strong').textContent = info?.nombreUsuario || 'My account';
-        setAvatar(panel.querySelector('.avatar'), info?.foto);
-        stopNotifications = watchReplies(store, db, current.uid, details);
-      } catch (error) {
-        status.textContent = errorMessage(error);
-      }
-    }
-
     async function showProfile(current) {
-      const logout = account.querySelector('.logout');
-      logout.hidden = !current;
+      account.querySelector('.logout').hidden = !current;
       account.querySelector('.guest').hidden = !!current;
       form.hidden = true;
       if (!current) return;
@@ -199,14 +232,21 @@
       form.hidden = false;
       submit.disabled = !!banned;
       status.textContent = banned ? 'This account is suspended.' : change.open ? 'Choose a profile picture.' : '';
+      if (!banned && new URLSearchParams(location.search).has('taken')) {
+        status.textContent = 'That name was just taken. Choose another one to finish your profile.';
+      }
     }
 
     auth.onAuthStateChanged(session, current => {
+      if (page === 'home') {
+        account.hidden = !!current;
+        submit.disabled = false;
+        status.textContent = '';
+        return;
+      }
       if (busy) return;
       status.textContent = '';
-      if (page === 'home') {
-        showHomeAccount(current);
-      } else if (page === 'profile') {
+      if (page === 'profile') {
         showProfile(current).catch(error => { status.textContent = errorMessage(error); });
       } else if (current && page !== 'password-reset') {
         location.replace(accountUrl('profile'));
@@ -227,9 +267,13 @@
       event.preventDefault();
       if (busy || submit.disabled) return;
       const fields = new FormData(form);
-      const name = fields.get('username')?.trim();
+      const name = fields.get('username')?.trim().replace(/\s+/g, ' ');
       if (fields.has('username') && !name) {
         status.textContent = 'Enter a display name.';
+        return;
+      }
+      if (name && (name.includes('/') || name === '.' || name === '..' || /^__.*__$/.test(name))) {
+        status.textContent = 'Choose a name without slashes or reserved characters.';
         return;
       }
       const email = fields.get('email')?.trim();
@@ -253,6 +297,9 @@
           returnToDiscussion();
         } else {
           if (page === 'register') {
+            if (name.toLowerCase() === 'wolno' || (await store.getDoc(claim(name))).exists()) {
+              throw { code: 'name-taken' };
+            }
             const result = await auth.createUserWithEmailAndPassword(session, email, password);
             await saveProfile(result.user.uid, name, photo);
           } else {
@@ -261,12 +308,13 @@
           if (page === 'home') {
             form.reset();
             status.textContent = '';
-            showHomeAccount(session.currentUser);
           } else if (!returnToDiscussion()) location.replace(accountUrl('profile'));
         }
       } catch (error) {
         if (page === 'register' && session.currentUser) {
-          location.replace(accountUrl('profile'));
+          const url = accountUrl('profile');
+          if (error.code === 'name-taken') url.searchParams.set('taken', '1');
+          location.replace(url);
         } else {
           status.textContent = errorMessage(error);
         }
@@ -467,7 +515,7 @@
         image.alt = '';
         const body = document.createElement('div');
         const name = document.createElement('strong');
-        name.textContent = author(comment);
+        displayName(name, author(comment));
         const date = document.createElement('time');
         date.textContent = comment.fecha?.toDate().toLocaleString('en') || '';
         if (comment.editado) date.textContent += ' · Edited';
@@ -606,6 +654,17 @@
     });
   }
 
+  if (account) {
+    const privacy = document.createElement('details');
+    privacy.className = 'account-privacy';
+    privacy.innerHTML = `
+      <summary>How I store your information</summary>
+      <p>When you sign up or log in, your browser sends your email and password to Firebase Authentication over HTTPS. Firebase stores a password hash, a one-way representation it uses to verify your password.</p>
+      <p>I’m Wolno, the site owner. I can see your email in Firebase, but I can’t read or recover your password. If you forget it, Firebase can email you a link to set a new one.</p>
+      <p>Your display name, portrait and comments are public. Firestore stores them with your account ID. Its access rules restrict profile and comment edits to their owners. I can also moderate accounts and comments.</p>
+      <p>Your browser keeps you signed in and remembers which replies you’ve read. Log out when you’re done on a shared device.</p>`;
+    account.querySelector('.window-body').append(privacy);
+  }
   if (account?.dataset.account === 'register') setupPortraitPicker(account.querySelector('form'));
   if (discussion) {
     discussion.innerHTML = `
@@ -625,6 +684,7 @@
   }
   start().catch(() => {
     const panel = account || discussion;
+    if (!panel) return;
     panel.querySelector('[role="status"]').textContent = location.protocol === 'file:'
       ? 'Open the site over HTTP or HTTPS to use accounts and comments.'
       : 'Unable to connect. Please reload the page.';

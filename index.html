@@ -28,27 +28,13 @@
   <div class="layout">
     <aside class="home-sidebar">
       <section class="window account home-account" data-account="home">
-        <h2 class="window-head">ACCOUNT</h2>
+        <h2 class="window-head">LOG IN</h2>
         <div class="window-body">
           <form method="post">
             <label>Email<input type="email" name="email" autocomplete="email" required></label>
             <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
             <button class="cta" type="submit" disabled>Log in</button>
           </form>
-          <div class="signed-in" hidden>
-            <a class="account-summary" href="pages/auth/profile">
-              <img class="avatar" alt="">
-              <strong></strong>
-            </a>
-            <details class="notifications">
-              <summary>Notifications <span></span></summary>
-              <div class="notification-list"></div>
-            </details>
-            <div class="comment-actions">
-              <a href="pages/auth/profile">My profile</a>
-              <button type="button" class="aero-button logout">Log out</button>
-            </div>
-          </div>
           <p role="status">Connecting…</p>
         </div>
       </section>

@@ -13,8 +13,7 @@
         ['Portfolio', 'pages/portfolio'],
         ['Notebook', 'pages/notebook'],
         ['About Me', 'pages/about'],
-        ['FAQs', 'pages/faqs'],
-        ['Account', 'pages/auth/profile']
+        ['FAQs', 'pages/faqs']
     ];
 
     if (!local && !missing && location.pathname.endsWith('.html')) {
@@ -63,11 +62,28 @@
         const link = document.createElement('a');
         link.href = new URL(local ? (path || 'index') + '.html' : path, root);
         link.textContent = label;
-        if ((path.split('/').pop() || 'index') === activePage ||
-            (path === 'pages/auth/profile' && location.pathname.includes('/pages/auth/'))) {
+        if ((path.split('/').pop() || 'index') === activePage) {
             link.setAttribute('aria-current', 'page');
         }
         navigation.append(link);
     }
+    const session = document.createElement('div');
+    session.className = 'nav-session';
+    session.innerHTML = `
+        <a class="nav-login">Log in</a>
+        <div class="signed-in" hidden>
+            <a class="account-summary">
+                <img class="avatar" alt="">
+                <strong></strong>
+            </a>
+            <details class="notifications">
+                <summary>Notifications <span></span></summary>
+                <div class="notification-list"></div>
+            </details>
+            <button type="button" class="aero-button logout">Log out</button>
+        </div>`;
+    session.querySelector('.nav-login').href = new URL(local ? 'pages/auth/login.html' : 'pages/auth/login', root);
+    session.querySelector('.account-summary').href = new URL(local ? 'pages/auth/profile.html' : 'pages/auth/profile', root);
+    navigation.append(session);
     document.querySelector('[data-component="navigation"]').replaceChildren(header, navigation);
 })();

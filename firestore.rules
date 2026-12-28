@@ -9,20 +9,29 @@ service cloud.firestore {
       return owner(uid) && get(/databases/$(database)/documents/user/$(uid)).data.baneado == false;
     }
 
-    function reservedPortrait(uid, photo) {
-      // Only the original webmaster account has this admin-managed legacy field.
-      return photo in ['aws', 'aws.jpg', 'aws.png']
-        && get(/databases/$(database)/documents/user/$(uid)).data.foto == 'Portraits/Aws.jpg';
+    function webmaster(uid) {
+      return get(/databases/$(database)/documents/user/$(uid)).data.foto == 'Portraits/Aws.jpg';
+    }
+
+    function claimPath(key) {
+      return /databases/$(database)/documents/nombres/$(key);
+    }
+
+    function validName(uid, name) {
+      return name is string && name.size() <= 32
+        && name.matches('[^/\\s]+( [^/\\s]+)*')
+        && !(name in ['.', '..']) && !name.matches('__.*__')
+        && (name.lower() != 'wolno' || webmaster(uid))
+        && getAfter(claimPath(name.lower())).data.uid == uid;
     }
 
     function validProfile(uid) {
       let data = request.resource.data;
       return data.keys().hasOnly(['nombreUsuario', 'foto'])
-        && data.nombreUsuario is string && data.nombreUsuario.size() <= 32
-        && data.nombreUsuario.matches('.*[^\\s].*')
+        && validName(uid, data.nombreUsuario)
         && data.foto is string
         && (data.foto.matches('(abigail[2-4]?|chloe[2-6]?|inu[2-6]?|laika[2-7]?|milo2?|roxanne[2-4]?|skye[2-3]?)')
-            || reservedPortrait(uid, data.foto));
+            || (data.foto in ['aws', 'aws.jpg', 'aws.png'] && webmaster(uid)));
     }
 
     match /user/{uid} {
@@ -39,7 +48,18 @@ service cloud.firestore {
       allow get: if true;
       allow create: if owner(uid) && validProfile(uid)
         && getAfter(/databases/$(database)/documents/user/$(uid)).data.baneado == false;
-      allow update: if active(uid) && validProfile(uid);
+      allow update: if active(uid) && validProfile(uid)
+        && (resource.data.nombreUsuario.lower() == request.resource.data.nombreUsuario.lower()
+            || !existsAfter(claimPath(resource.data.nombreUsuario.lower())));
+    }
+
+    match /nombres/{key} {
+      allow get: if true;
+      allow create: if owner(request.resource.data.uid)
+        && request.resource.data.keys().hasOnly(['uid'])
+        && getAfter(/databases/$(database)/documents/perfiles/$(request.auth.uid)).data.nombreUsuario.lower() == key;
+      allow delete: if owner(resource.data.uid)
+        && getAfter(/databases/$(database)/documents/perfiles/$(request.auth.uid)).data.nombreUsuario.lower() != key;
     }
 
     function validSection(section) {
