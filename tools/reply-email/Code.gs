@@ -3,6 +3,7 @@ const PROJECT = 'wolno-ee25d';
 const DOCUMENTS = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents';
 const ACCOUNTS = 'https://identitytoolkit.googleapis.com/v1/projects/' + PROJECT + '/accounts:lookup';
 const MESSAGING = 'https://fcm.googleapis.com/v1/projects/' + PROJECT + '/messages:send';
+const PUSH_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 const CURSOR = 'replyEmailCursor';
 const PUSH_CURSOR = 'replyPushCursor';
 const HANDLER = 'revisarRespuestas';
@@ -96,6 +97,8 @@ function probarConexion() {
 }
 
 function probarPush() {
+  // Request missing consent in the editor before obtaining the access token.
+  ScriptApp.requireScopes(ScriptApp.AuthMode.FULL, [PUSH_SCOPE]);
   const key = fields_('configuracion', 'notificaciones')?.vapidKey?.stringValue;
   if (!key || !/^[A-Za-z0-9_-]{87}$/.test(key)) {
     throw new Error('Set the public Web Push key in configuracion/notificaciones as vapidKey.');

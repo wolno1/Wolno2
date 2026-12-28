@@ -242,9 +242,10 @@
               <div class="drawing-buttons">
                 <button class="aero-button" data-expand>Enlarge</button>
                 <button class="aero-button" data-save>Save PNG</button>
-                <label class="visitor-identity" hidden>
-                  <input type="checkbox" name="anonymous" checked> Anonymous
-                </label>
+                <div class="drawing-identity visitor-identity" role="group" aria-label="Drawing signature" hidden>
+                  <label><input type="radio" name="drawing-identity" value="anonymous" checked> Anonymous</label>
+                  <label><input type="radio" name="drawing-identity" value="signed"> Include my username</label>
+                </div>
                 <button class="cta" data-send disabled>Send anonymously</button>
               </div>
               <p role="status"></p>

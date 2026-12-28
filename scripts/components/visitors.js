@@ -215,10 +215,11 @@ window.wolnoVisitors = (() => {
       setupForm(form, auth, session, store, db);
     }
     if (drawing) {
-      const anonymous = drawing.parentElement.querySelector('[name="anonymous"]');
+      const identity = drawing.parentElement.querySelector('.drawing-identity');
+      const anonymous = identity.querySelector('[value="anonymous"]');
       auth.onAuthStateChanged(session, current => {
         anonymous.checked = true;
-        anonymous.closest('label').hidden = !current;
+        identity.hidden = !current;
         drawing.textContent = current ? 'Send' : 'Send anonymously';
         drawing.disabled = false;
       });
