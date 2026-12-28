@@ -9,13 +9,20 @@ service cloud.firestore {
       return owner(uid) && get(/databases/$(database)/documents/user/$(uid)).data.baneado == false;
     }
 
-    function validProfile() {
+    function reservedPortrait(uid, photo) {
+      // Only the original webmaster account has this admin-managed legacy field.
+      return photo in ['aws', 'aws.jpg', 'aws.png']
+        && get(/databases/$(database)/documents/user/$(uid)).data.foto == 'Portraits/Aws.jpg';
+    }
+
+    function validProfile(uid) {
       let data = request.resource.data;
       return data.keys().hasOnly(['nombreUsuario', 'foto'])
         && data.nombreUsuario is string && data.nombreUsuario.size() <= 32
         && data.nombreUsuario.matches('.*[^\\s].*')
         && data.foto is string
-        && data.foto.matches('(abigail[2-4]?|chloe[2-6]?|inu[2-6]?|laika[2-7]?|milo2?|roxanne[2-4]?|skye[2-3]?)');
+        && (data.foto.matches('(abigail[2-4]?|chloe[2-6]?|inu[2-6]?|laika[2-7]?|milo2?|roxanne[2-4]?|skye[2-3]?)')
+            || reservedPortrait(uid, data.foto));
     }
 
     match /user/{uid} {
@@ -30,9 +37,9 @@ service cloud.firestore {
 
     match /perfiles/{uid} {
       allow get: if true;
-      allow create: if owner(uid) && validProfile()
+      allow create: if owner(uid) && validProfile(uid)
         && getAfter(/databases/$(database)/documents/user/$(uid)).data.baneado == false;
-      allow update: if active(uid) && validProfile();
+      allow update: if active(uid) && validProfile(uid);
     }
 
     function validSection(section) {

@@ -68,21 +68,62 @@
 .discussion { margin-top: 12px; }
 .discussion textarea { resize: vertical; }
 .discussion .window-body { display: grid; gap: 12px; }
-.comment-list { display: grid; gap: 10px; }
+.comment-list {
+  --indent: clamp(12px, 2.2vw, 26px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
 .comment {
+  position: relative;
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
-  gap: 10px;
-  padding: 10px;
+  gap: 12px;
+  padding: 12px;
   background: #111116;
   border: 1px solid var(--line);
+  border-radius: 5px;
+  margin-inline-start: calc(var(--indent) * var(--depth));
+  scroll-margin-top: 16px;
 }
-.comment .avatar { width: 44px; height: 44px; object-fit: contain; }
+.comment.reply {
+  background: #18161f;
+  border-left: 2px solid #c65bb6;
+  padding-block: 9px;
+}
+.comment.reply::before {
+  content: "";
+  position: absolute;
+  width: calc(var(--indent) / 2);
+  height: 26px;
+  top: -9px;
+  right: 100%;
+  border-left: 1px solid #9a6697;
+  border-bottom: 1px solid #9a6697;
+  border-bottom-left-radius: 5px;
+}
+.comment .avatar {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  background: #0b0a0f;
+  border: 1px solid #686679;
+  border-radius: 4px;
+}
+.comment strong { color: #ff9ef0; font-size: 14px; }
 .comment.no-avatar { grid-template-columns: minmax(0, 1fr); }
-.comment:target { border-color: var(--pink); }
+.comment:target { border-color: var(--pink); background: #310c2d; }
 .comment time, .comment .reply-to { color: var(--text-muted); font-size: 12px; }
-.comment time { display: block; }
-.comment .message { white-space: pre-wrap; margin-block: 6px; }
+.comment time { display: inline-block; margin-left: 8px; }
+.comment .message { white-space: pre-wrap; margin-block: 8px; line-height: 1.6; }
 .comment .comment-actions button { padding: 3px 8px; }
-.comment .reply-to { display: block; margin-top: 4px; }
+.comment .reply-to { display: block; margin-top: 2px; text-decoration: none; }
+.comment .reply-to:hover { color: white; text-decoration: underline; }
+.comment:not(.reply):not(:first-child) { margin-top: 8px; }
+@media (max-width: 640px) {
+  .comment { grid-template-columns: 32px minmax(0, 1fr); padding: 8px; gap: 8px; }
+  .comment .avatar { width: 32px; height: 32px; }
+  .comment time { display: block; margin-left: 0; }
+  .comment .comment-actions button { padding: 5px 8px; }
+}
 .discussion [role="status"]:empty, .account [role="status"]:empty { display: none; }

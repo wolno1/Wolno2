@@ -17,6 +17,8 @@
   };
 
   function portrait(id) {
+    if (id === 'aws' || id === 'aws.jpg') return new URL('assets/images/portraits/aws.jpg', root);
+    if (id === 'aws.png') return new URL('assets/images/site/aws.png', root);
     return portraits.includes(id) ? new URL('assets/images/portraits/' + id + '.png', root) : null;
   }
 
@@ -76,7 +78,7 @@
         choices.append(label);
       }
     }
-    select(portraits.includes(selected) ? selected : '');
+    select(portrait(selected) ? selected : '');
     showGroup(current);
   }
 
@@ -146,6 +148,7 @@
     const submit = form.querySelector('button');
     let busy = false;
     let stopNotifications;
+    let currentPhoto;
     for (const link of account.querySelectorAll('a[href]')) {
       link.href = accountUrl(link.getAttribute('href'));
     }
@@ -186,12 +189,13 @@
       ]);
       if (session.currentUser !== current) return;
       const details = publicData.data();
+      currentPhoto = details?.foto;
       const banned = privateData.data()?.baneado;
       account.querySelector('.account-email').textContent = current.email;
       form.elements.username.value = details?.nombreUsuario || '';
       setupPortraitPicker(form, details?.foto);
       const change = form.querySelector('.change-portrait');
-      change.open = !portraits.includes(details?.foto);
+      change.open = !portrait(currentPhoto);
       form.hidden = false;
       submit.disabled = !!banned;
       status.textContent = banned ? 'This account is suspended.' : change.open ? 'Choose a profile picture.' : '';
@@ -230,8 +234,8 @@
       }
       const email = fields.get('email')?.trim();
       const password = fields.get('password');
-      const photo = fields.get('portrait');
-      if (form.querySelector('.portrait-picker') && !portraits.includes(photo)) {
+      const photo = fields.get('portrait') || (page === 'profile' ? currentPhoto : null);
+      if (form.querySelector('.portrait-picker') && !portrait(photo)) {
         status.textContent = 'Choose a profile picture first.';
         form.querySelector('.portrait-picker button').focus();
         return;
@@ -244,6 +248,7 @@
           status.textContent = 'If this address has an account, a reset link will be sent.';
         } else if (page === 'profile') {
           await saveProfile(session.currentUser.uid, name, photo);
+          currentPhoto = photo;
           status.textContent = 'Profile saved!';
           returnToDiscussion();
         } else {
@@ -350,6 +355,40 @@
     };
   }
 
+  function orderedThread(comments) {
+    const byId = new Map(comments.map(comment => [comment.id, comment]));
+    const children = new Map();
+    const roots = [];
+    for (const comment of comments) {
+      const parent = byId.get(comment.respuesta);
+      if (!parent || parent === comment) {
+        roots.push(comment);
+        continue;
+      }
+      if (!children.has(parent)) children.set(parent, []);
+      children.get(parent).push(comment);
+    }
+
+    const ordered = [];
+    const visited = new Set();
+    // A missing parent or a cycle in legacy data must never hide a comment.
+    for (const root of [...roots, ...comments]) {
+      if (visited.has(root)) continue;
+      const pending = [{ comment: root, depth: 0 }];
+      while (pending.length) {
+        const item = pending.pop();
+        if (visited.has(item.comment)) continue;
+        visited.add(item.comment);
+        ordered.push(item);
+        const replies = children.get(item.comment) || [];
+        for (let i = replies.length - 1; i >= 0; i--) {
+          pending.push({ comment: replies[i], depth: item.depth + 1, parent: item.comment });
+        }
+      }
+    }
+    return ordered;
+  }
+
   function setupDiscussion(auth, session, store, db, profile, user) {
     const list = discussion.querySelector('.comment-list');
     const status = discussion.querySelector('[role="status"]');
@@ -359,9 +398,11 @@
     const cancel = form.querySelector('[type="button"]');
     const guest = discussion.querySelector('.guest');
     const profiles = new Map();
+    const profileListeners = new Map();
+    const failedProfiles = new Set();
     let section = '';
     let unsubscribe;
-    let revision = 0;
+    let thread = [];
     let comments = [];
     let target;
     let editing = false;
@@ -406,16 +447,19 @@
     }
 
     function author(comment) {
-      return profiles.get(comment.userId)?.nombreUsuario || 'Guest';
+      if (failedProfiles.has(comment.userId)) return 'Profile unavailable';
+      if (!profiles.has(comment.userId)) return 'Loading profile…';
+      return profiles.get(comment.userId)?.nombreUsuario || 'Unknown user';
     }
 
     function render() {
-      const byId = new Map(comments.map(comment => [comment.id, comment]));
       list.replaceChildren();
-      for (const comment of comments) {
+      for (const { comment, parent, depth } of thread) {
         const article = document.createElement('article');
         article.className = 'comment';
         article.id = 'comment-' + comment.id;
+        article.style.setProperty('--depth', Math.min(depth, 5));
+        article.classList.toggle('reply', depth > 0);
         const image = document.createElement('img');
         image.className = 'avatar';
         setAvatar(image, profiles.get(comment.userId)?.foto);
@@ -428,7 +472,6 @@
         date.textContent = comment.fecha?.toDate().toLocaleString('en') || '';
         if (comment.editado) date.textContent += ' · Edited';
         body.append(name, date);
-        const parent = byId.get(comment.respuesta);
         if (parent) {
           const link = document.createElement('a');
           link.className = 'reply-to';
@@ -451,8 +494,29 @@
         article.append(image, body);
         list.append(article);
       }
-      if (location.hash.startsWith('#comment-')) {
-        document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+
+    function watchAuthors() {
+      const ids = new Set(comments.map(comment => comment.userId));
+      for (const [uid, stop] of profileListeners) {
+        if (ids.has(uid)) continue;
+        stop();
+        profileListeners.delete(uid);
+        failedProfiles.delete(uid);
+        profiles.delete(uid);
+      }
+      for (const uid of ids) {
+        if (profileListeners.has(uid)) continue;
+        const stop = store.onSnapshot(profile(uid), snapshot => {
+          profiles.set(uid, snapshot.data());
+          failedProfiles.delete(uid);
+          render();
+        }, () => {
+          failedProfiles.add(uid);
+          profiles.delete(uid);
+          render();
+        });
+        profileListeners.set(uid, stop);
       }
     }
 
@@ -463,26 +527,23 @@
       unsubscribe?.();
       resetForm();
       comments = [];
+      thread = [];
+      watchAuthors();
       list.replaceChildren();
       if (!session.currentUser) showGuestLinks();
       status.textContent = 'Loading comments…';
       const query = store.query(store.collection(db, 'comentario'), store.where('seccionId', '==', section));
-      unsubscribe = store.onSnapshot(query, async snapshot => {
-        const currentRevision = ++revision;
-        const items = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
-        const ids = new Set(items.map(item => item.userId));
-        await Promise.all([...ids].map(async uid => {
-          if (profiles.has(uid)) return;
-          try {
-            profiles.set(uid, (await store.getDoc(profile(uid))).data());
-          } catch {
-            profiles.set(uid, null);
-          }
-        }));
-        if (section !== next || revision !== currentRevision) return;
-        comments = items.sort((a, b) => (a.fecha?.toMillis() || 0) - (b.fecha?.toMillis() || 0));
+      unsubscribe = store.onSnapshot(query, snapshot => {
+        if (section !== next) return;
+        comments = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        comments.sort((a, b) => (a.fecha?.toMillis() || 0) - (b.fecha?.toMillis() || 0));
+        thread = orderedThread(comments);
+        watchAuthors();
         status.textContent = comments.length ? '' : 'No comments yet.';
         render();
+        if (location.hash.startsWith('#comment-')) {
+          document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        }
       }, error => { status.textContent = errorMessage(error); });
     }
     new MutationObserver(loadSection).observe(discussion, { attributeFilter: ['data-comments'] });
