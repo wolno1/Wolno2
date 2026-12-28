@@ -1,3 +1,4 @@
+const paysiteRoot = new URL('../../', document.currentScript.src);
 // Paysites data configuration
 const paysitesData = [
 //    {
@@ -21,7 +22,7 @@ function getPaysiteSvgContent(platform) {
             <path d="M4.235 0v23.094H0V0h4.235zm11.178 0c4.779 0 8.588 3.871 8.588 8.648s-3.809 8.648-8.588 8.648-8.588-3.871-8.588-8.648S10.634 0 15.413 0z" fill="currentColor"/>
         </svg>`,
         
-        kofi: `<span class="kofi-cup" aria-hidden="true">♥</span><span>Ko-fi</span>`
+        kofi: `<img src="${new URL('assets/images/site/stamps/buttons/socials/ko-fi.gif', paysiteRoot)}" width="88" height="31" alt="">`
     };
     
     return svgs[platform] || `<div class="svg-placeholder">${platform.charAt(0).toUpperCase()}</div>`;

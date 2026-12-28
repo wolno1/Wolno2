@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guestbook | Wolno</title>
+  <link rel="icon" href="../assets/images/site/icon.jpg">
+  <link rel="stylesheet" href="../styles/global.css">
+  <link rel="stylesheet" href="../styles/components/navigation.css">
+  <link rel="stylesheet" href="../styles/components/footer.css">
+  <link rel="stylesheet" href="../styles/components/visitors.css">
+</head>
+<body>
+  <div data-component="navigation"></div>
+  <main class="main-content">
+    <section class="window visitor-page">
+      <h1 class="window-head">GUESTBOOK</h1>
+      <div class="window-body">
+        <form class="visitor-form" id="guestbook-form">
+          <label class="guest-name">Your name <input name="name" required maxlength="32" autocomplete="nickname"></label>
+          <p class="signed-name" hidden></p>
+          <label>Leave a public message <textarea name="message" maxlength="2000" rows="4" required></textarea></label>
+          <button type="submit" class="cta" disabled>Sign guestbook</button>
+          <p role="status"></p>
+        </form>
+        <section class="visitor-history" data-visitor-list="guestbook">
+          <p role="status">Connecting…</p>
+          <div class="visitor-entries"></div>
+          <button type="button" class="aero-button load-older" hidden>Load older entries</button>
+        </section>
+      </div>
+    </section>
+  </main>
+  <div data-component="footer"></div>
+  <script src="../scripts/components/navigation.js" defer></script>
+  <script src="../scripts/components/external-links.js" defer></script>
+  <script src="../scripts/components/cursor.js" defer></script>
+  <script src="../scripts/components/footer.js" defer></script>
+  <script src="../scripts/components/visitors.js" defer></script>
+  <script src="../scripts/components/community.js" defer></script>
+</body>
+</html>

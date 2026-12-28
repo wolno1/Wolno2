@@ -74,49 +74,17 @@
 
 /* Ko-fi Button */
 .paysite-btn.kofi-btn {
-    width: auto;
-    height: 36px;
-    padding: 0 12px 0 10px;
-    gap: 9px;
-    border-radius: 5px;
-    border: 1px solid #15131f;
-    background: var(--aero-pink);
-    color: #21001b;
-    font: bold 13px/1 Verdana, sans-serif;
-    text-shadow: 0 1px #fff8;
-    box-shadow: inset 1px 1px #ffffffaa, 2px 2px #060608;
+    width: 88px;
+    height: 31px;
+    border-radius: 0;
+    border: 0;
+    box-shadow: 2px 2px #060608;
     transition: none;
 }
 
 .kofi-btn::before { content: none; }
-.kofi-btn:hover { background: var(--silver); }
+.kofi-btn:hover { outline: 1px solid #ff88ef; }
 .kofi-btn:active { transform: translateY(1px); box-shadow: inset 2px 2px #1116; }
-.kofi-btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-
-.kofi-cup {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 17px;
-    height: 14px;
-    border: 1px solid #19001b;
-    border-radius: 2px 2px 6px 6px;
-    color: #bd007f;
-    background: #fff;
-    font: bold 11px/1 Arial, sans-serif;
-    text-shadow: none;
-}
-.kofi-cup::after {
-    position: absolute;
-    content: "";
-    top: 2px;
-    left: 100%;
-    width: 5px;
-    height: 7px;
-    border: 2px solid #19001b;
-    border-left: 0;
-    border-radius: 0 4px 4px 0;
-}
 
 /* SVG Styling */
 .paysite-btn svg {
@@ -132,6 +100,10 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
+    .site-footer {
+        padding-bottom: 58px;
+    }
+
     .paysite-buttons {
         bottom: 15px;
         left: 15px;
@@ -175,6 +147,8 @@
         0 4px 20px rgba(0, 0, 0, 0.15),
         0 2px 8px rgba(0, 0, 0, 0.1);
 }
+
+.kofi-btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 
 /* Animation for entrance */
 @keyframes slideInLeft {

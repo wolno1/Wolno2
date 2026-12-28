@@ -16,8 +16,34 @@
 }
 .profile .window-body h2 { font-size: 16px; margin: 9px 0 4px; }
 .profile p, .links { font-size: 12px; }
-.links a { display: block; padding: 6px 0; border-bottom: 1px dotted #555; }
-.links a:last-child { border: 0; }
+.links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 96px);
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 6px;
+  background: radial-gradient(ellipse at top, #481939, #14121d 78%);
+}
+.links a, .guestbook-link img {
+  padding: 3px;
+  border: 1px solid #a09aaf;
+  background: var(--silver);
+  box-shadow: 1px 2px #090810;
+}
+.links a:last-child { grid-column: 1 / -1; justify-self: center; }
+.links a:hover, .guestbook-link:hover img { background: var(--aero-pink); border-color: #ff9ef0; }
+.links a:active { transform: translateY(1px); }
+.guestbook-preview { min-width: 0; font-size: 12px; }
+.guestbook-preview .visitor-entries article { padding: 8px; }
+.guestbook-preview .visitor-entries p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.guestbook-link { display: grid; justify-items: center; gap: 5px; margin-top: 12px; }
+.guestbook-link img { width: 96px; height: 39px; }
 .decorations { min-width: 0; }
 .decorations h2 { font: inherit; }
 .stamp-toggle {
@@ -155,7 +181,7 @@ dialog form { display: flex; align-items: center; justify-content: space-between
   .about { gap: 8px; padding: 14px; }
   .about h3 { font-size: 24px; }
   .about img { width: 72px; }
-  .decorations { grid-column: 1 / -1; }
+  .decorations, .guestbook-preview { grid-column: 1 / -1; }
   .gallery { gap: 9px; }
   .window-body { padding: 9px; }
 }

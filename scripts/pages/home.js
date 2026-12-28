@@ -47,7 +47,7 @@ document.getElementById('copy-button-code').addEventListener('click', async () =
 const filters = document.querySelectorAll('[data-filter]');
 const gallery = document.querySelector('.gallery');
 const works = galleryData.portfolioItems().filter(work => work.content === 'safe');
-const viewer = document.querySelector('dialog');
+const viewer = document.querySelector('dialog[aria-labelledby="art-title"]');
 const fullImage = viewer.querySelector('img');
 const title = document.getElementById('art-title');
 viewer.addEventListener('close', () => artFavorites.close());

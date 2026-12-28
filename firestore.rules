@@ -114,6 +114,78 @@ service cloud.firestore {
                 && request.resource.data.total == previousCount(work) - 1));
     }
 
+    function siteOwner() {
+      return request.auth != null && webmaster(request.auth.uid);
+    }
+
+    match /moderacion/palabras {
+      allow get: if siteOwner();
+      allow create, update: if siteOwner()
+        && request.resource.data.keys().hasOnly(['lista'])
+        && request.resource.data.lista is string
+        && request.resource.data.lista.size() <= 1000
+        && request.resource.data.lista.matches('([a-z0-9áéíóúüñ]+([|][a-z0-9áéíóúüñ]+)*)?');
+    }
+
+    function allowedComment(text) {
+      let config = /databases/$(database)/documents/moderacion/palabras;
+      let words = exists(config) ? get(config).data.lista : 'fuck|shit|bitch';
+      return words == '' || !text.lower().matches('(?s)(.*[^a-z0-9áéíóúüñ])?(' + words + ')([^a-z0-9áéíóúüñ].*)?');
+    }
+
+    function visitorMessage(data) {
+      return validText(data.mensaje)
+        && data.fecha == request.time
+        && data.nombre is string && data.nombre.size() <= 32
+        && data.uid is string;
+    }
+
+    function signedMessage(data) {
+      return active(data.uid)
+        && data.nombre == get(/databases/$(database)/documents/perfiles/$(data.uid)).data.nombreUsuario;
+    }
+
+    match /guestbook/{entry} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['mensaje', 'fecha', 'uid', 'nombre'])
+        && visitorMessage(request.resource.data)
+        && allowedComment(request.resource.data.mensaje)
+        && allowedComment(request.resource.data.nombre)
+        && (signedMessage(request.resource.data)
+            || (request.auth == null && request.resource.data.uid == ''
+                && request.resource.data.nombre.matches('.*[^\\s].*')));
+      allow delete: if siteOwner();
+    }
+
+    match /buzon/{entry} {
+      allow read, delete: if siteOwner();
+      allow create: if request.resource.data.fecha == request.time
+        && (request.auth == null || active(request.auth.uid))
+        && ((request.resource.data.keys().hasOnly(['mensaje', 'fecha', 'uid', 'nombre'])
+             && visitorMessage(request.resource.data)
+             && (signedMessage(request.resource.data)
+                 || (request.resource.data.uid == '' && request.resource.data.nombre == '')))
+            || (request.resource.data.keys().hasOnly(['dibujo', 'fecha'])
+                && request.resource.data.dibujo is bytes
+                && request.resource.data.dibujo.size() in [18432, 19200]));
+      allow create: if siteOwner()
+        && request.resource.data.keys().hasOnly(['dibujo', 'fecha'])
+        && request.resource.data.dibujo == get(/databases/$(database)/documents/dibujos/$(entry)).data.dibujo
+        && request.resource.data.fecha == get(/databases/$(database)/documents/dibujos/$(entry)).data.fecha
+        && !existsAfter(/databases/$(database)/documents/dibujos/$(entry));
+    }
+
+    match /dibujos/{entry} {
+      allow read: if true;
+      allow create: if siteOwner()
+        && request.resource.data.keys().hasOnly(['dibujo', 'fecha', 'publicado'])
+        && request.resource.data.publicado == request.time
+        && request.resource.data.dibujo == get(/databases/$(database)/documents/buzon/$(entry)).data.dibujo
+        && request.resource.data.fecha == get(/databases/$(database)/documents/buzon/$(entry)).data.fecha
+        && !existsAfter(/databases/$(database)/documents/buzon/$(entry));
+      allow delete: if siteOwner();
+    }
+
     match /perfiles/{uid} {
       allow get: if true;
       allow create: if owner(uid) && validProfile(uid)
@@ -152,6 +224,7 @@ service cloud.firestore {
         && request.resource.data.fecha == request.time
         && validSection(request.resource.data.seccionId)
         && validText(request.resource.data.comentario)
+        && allowedComment(request.resource.data.comentario)
         && request.resource.data.respuesta is string
         && (request.resource.data.respuesta == '' ||
             (request.resource.data.respuesta.matches('[a-zA-Z0-9]{20}')
@@ -160,7 +233,8 @@ service cloud.firestore {
       allow update: if active(resource.data.userId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comentario', 'editado'])
         && request.resource.data.editado == request.time
-        && validText(request.resource.data.comentario);
+        && validText(request.resource.data.comentario)
+        && allowedComment(request.resource.data.comentario);
     }
   }
 }

@@ -1,0 +1,103 @@
+.visitor-boxes { align-items: start; }
+.visitor-page { max-width: 760px; margin-inline: auto; }
+.visitor-form, .visitor-history, .visitor-entries, .drawing-editor, .drawing-tools {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+.visitor-form label { display: grid; gap: 5px; }
+.visitor-form .visitor-identity { display: flex; align-items: center; cursor: pointer; }
+.visitor-identity input { accent-color: var(--pink); }
+.visitor-form textarea, .visitor-form input[type="text"], .guest-name input, .drawing-buttons select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 8px;
+  background: #101014;
+  font: inherit;
+  color: inherit;
+}
+.visitor-form textarea { resize: vertical; }
+.visitor-form > p, .visitor-entries time { color: var(--text-muted); font-size: 12px; }
+.visitor-form [role="status"]:empty, .drawing-editor [role="status"]:empty,
+.visitor-history [role="status"]:empty { display: none; }
+.visitor-form .signed-name, .visitor-entries .signed-name { color: #ff9ef0; font-weight: bold; }
+.visitor-entries .guest-author { color: white; }
+.visitor-history { margin-top: 16px; }
+.visitor-entries article {
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: #111116;
+  overflow-wrap: anywhere;
+}
+.visitor-entries header { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.visitor-entries p { margin-top: 8px; white-space: pre-wrap; }
+.visitor-entries button { margin-top: 10px; }
+.visitor-entries canvas { width: min(100%, 480px); margin: 10px auto; }
+.drawing-editor { justify-items: center; }
+.drawing-frame {
+  position: relative;
+  width: min(100%, 390px);
+  align-self: center;
+  border: 3px ridge #d2d0df;
+  background: var(--silver);
+  box-shadow: 2px 2px #08080b;
+}
+.drawing-note { margin-top: 12px; font-size: 12px; text-align: center; }
+.drawing-frame canvas, .visitor-entries canvas {
+  display: block;
+  image-rendering: pixelated;
+  background: white;
+  height: auto;
+}
+.drawing-frame canvas { width: 100%; touch-action: none; cursor: crosshair; }
+.drawing-frame .brush-outline {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+}
+.drawing-frame:has(.brush-outline:not([hidden])) canvas { cursor: none; }
+.drawing-tools { width: 100%; }
+.drawing-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+.drawing-buttons button { padding: 6px 8px; }
+.drawing-buttons [data-tool] { padding: 3px; }
+.drawing-buttons [data-tool] img { image-rendering: pixelated; }
+.drawing-buttons label { display: flex; align-items: center; gap: 6px; }
+.drawing-buttons input { width: 90px; accent-color: var(--pink); }
+.drawing-buttons select { width: auto; padding: 4px; }
+.drawing-palette {
+  display: grid;
+  width: min(100%, 320px);
+  justify-self: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+.drawing-palette > div { display: flex; gap: 3px; }
+.drawing-window .drawing-palette:has(+ [aria-expanded="false"]) > div:not(:first-child),
+.drawing-dialog [data-more-colors] { display: none; }
+[data-more-colors] { justify-self: center; }
+.drawing-palette > div:first-child, .drawing-palette > div:last-child {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+.drawing-palette button {
+  width: calc((100% - 12px) / 5);
+  padding: 0;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff40;
+}
+.drawing-palette > div:is(:first-child, :last-child) button { width: calc((100% - 38px) / 10); }
+.drawing-palette button[aria-pressed="true"] { outline: 2px solid white; outline-offset: 1px; z-index: 1; }
+.drawing-dialog { width: min(94vw, 1000px); max-height: 94dvh; color: inherit; }
+.drawing-dialog .drawing-close { display: block; margin: 0 0 10px auto; }
+.drawing-dialog .drawing-frame { width: min(100%, 130dvh, 800px); }
+.visitor-entries button + button { margin-left: 8px; }
+.word-filter { margin-top: 14px; }
+.word-filter summary { cursor: pointer; color: #ff9ef0; }
+.word-filter form { margin-top: 10px; }
+@media (min-width: 860px) {
+  .drawing-dialog .drawing-editor { grid-template-columns: minmax(0, 1fr) minmax(240px, 32%); }
+  .drawing-dialog .drawing-frame { grid-row: 1 / 4; }
+}

@@ -7,7 +7,8 @@
   padding: 12px;
   font: 12px/1.6 "Courier New", monospace;
 }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.site-footer nav a:hover { outline: 1px solid #ff88ef; }
 @media (max-width: 640px) {
   .site-footer nav { order: 1; width: 100%; }
 }

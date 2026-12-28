@@ -13,14 +13,19 @@
 <link rel="stylesheet" href="styles/global.css">
 <link rel="stylesheet" href="styles/components/navigation.css">
 <link rel="stylesheet" href="styles/components/footer.css">
+<link rel="stylesheet" href="styles/components/paysites.css">
 <link rel="stylesheet" href="styles/components/community.css">
 <link rel="stylesheet" href="styles/components/favorites.css">
 <link rel="stylesheet" href="styles/pages/home.css">
+<link rel="stylesheet" href="styles/components/visitors.css">
 <script src="scripts/components/navigation.js" defer></script>
 <script src="scripts/components/external-links.js" defer></script>
 <script src="scripts/components/cursor.js" defer></script>
 <script src="scripts/components/footer.js" defer></script>
+<script src="scripts/components/paysites.js" defer></script>
 <script src="scripts/components/favorites.js" defer></script>
+<script src="scripts/components/visitors.js" defer></script>
+<script src="scripts/pages/drawing.js" defer></script>
 <script src="scripts/components/community.js" defer></script>
 <script src="scripts/data/portfolio-data.js" defer></script>
 <script src="scripts/data/notebook-data.js" defer></script>
@@ -69,6 +74,26 @@
         <h2 class="window-head">FIND ME</h2>
         <div class="window-body links" data-component="social-links"></div>
       </section>
+      <section class="window guestbook-preview">
+        <h2 class="window-head">GUESTBOOK</h2>
+        <div class="window-body">
+          <form class="visitor-form" id="guestbook-form">
+            <label class="guest-name">Your name <input name="name" required maxlength="32" autocomplete="nickname"></label>
+            <p class="signed-name" hidden></p>
+            <label>Leave a public message <textarea name="message" maxlength="180" rows="3" required></textarea></label>
+            <button type="submit" class="cta" disabled>Sign guestbook</button>
+            <p role="status"></p>
+          </form>
+          <section class="visitor-history" data-visitor-list="guestbook">
+            <p role="status">Connecting…</p>
+            <div class="visitor-entries"></div>
+          </section>
+          <a class="guestbook-link" href="pages/guestbook">
+            <img src="assets/images/site/stamps/buttons/socials/guestbook.gif" alt="Guestbook" width="88" height="31">
+            Read all entries »
+          </a>
+        </div>
+      </section>
       <section class="window decorations">
         <div class="window-head">
           <h2>WEB GOODIES</h2>
@@ -85,6 +110,9 @@
           <div class="stamp-track" role="group" aria-label="Buttons">
             <div class="stamp-row">
               <img src="assets/images/site/stamps/buttons/321d6f1908a0edc173a9c7be27b0c23e.gif" width="88" height="31" alt="Pixel character peeking into view">
+              <img src="assets/images/site/stamps/buttons/2bon.gif" width="88" height="31" alt="">
+              <img src="assets/images/site/stamps/buttons/beatnik_beatnik.gif" width="88" height="31" alt="">
+              <img src="assets/images/site/stamps/buttons/k1.gif" width="88" height="31" alt="">
               <img src="assets/images/site/stamps/buttons/800x600_red.gif" width="88" height="31" alt="800 × 600">
               <img src="assets/images/site/stamps/buttons/a1.gif" width="88" height="31" alt="">
               <img src="assets/images/site/stamps/buttons/blink-0.gif" width="88" height="31" alt="">
@@ -98,8 +126,24 @@
           <div class="stamp-track" role="group" aria-label="Blinkies">
             <div class="stamp-row">
               <img src="assets/images/site/stamps/blinkies/2ab350994b244a89215f06eb4d328a67.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/0129-splatoon3.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/0131-rarity.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/1518638dgwstvi1e3.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/49EdrKV.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/blinkiebug1.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/dandelion.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/Feeling foxy.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/g24.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/g32.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/golden ratio blinkie.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/Ignore previous Blinkie.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/INCORRECT!.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/m'aiqtheliar.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/sanrio4.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/y32.gif" width="150" height="20" alt="">
+              <img src="assets/images/site/stamps/blinkies/yummybread (21).gif" width="69" height="14" alt="">
+              <img src="assets/images/site/stamps/blinkies/_1 Zooble Fan.gif" width="150" height="20" alt="">
               <img src="assets/images/site/stamps/blinkies/Sd-haley-loves-you.gif" width="150" height="20" alt="Haley loves you">
-              <img src="assets/images/site/stamps/blinkies/d7.gif" width="150" height="20" alt="">
               <img src="assets/images/site/stamps/blinkies/leaveit2lammy.gif" width="150" height="20" alt="Leave it to Lammy">
               <img src="assets/images/site/stamps/blinkies/s_kuromi.gif" width="150" height="20" alt="Kuromi">
             </div>
@@ -107,12 +151,18 @@
           <div class="stamp-track" role="group" aria-label="Stamps">
             <div class="stamp-row">
               <img src="assets/images/site/stamps/stamps/482c203bc9ab2f91740a9bf4a34eaf17.png" width="99" height="56" alt="">
+              <img src="assets/images/site/stamps/stamps/d4r9vh3-58212f6d-d0af-4ba2-9c11-dbd3f1a1edcc.gif" width="99" height="56" alt="">
+              <img src="assets/images/site/stamps/stamps/goodieblink (41).gif" width="99" height="56" alt="">
+              <img src="assets/images/site/stamps/stamps/j1.gif" width="99" height="56" alt="">
+              <img src="assets/images/site/stamps/stamps/meta11.png" width="99" height="56" alt="">
+              <img src="assets/images/site/stamps/stamps/tumblr_phusl1y0JK1xk82cxo1_100.gif" width="99" height="56" alt="">
+              <img src="assets/images/site/stamps/stamps/tumblr_picdaobePB1xy0eh3o4_250.png" width="101" height="57" alt="">
+              <img src="assets/images/site/stamps/stamps/ujl 02.png" width="99" height="56" alt="">
               <img src="assets/images/site/stamps/stamps/di4tal0-e4b31950-78e4-4322-aff0-ed903f50480e.gif" width="99" height="56" alt="">
               <img src="assets/images/site/stamps/stamps/draw-ponies.png" width="99" height="56" alt="Draw ponies">
               <img src="assets/images/site/stamps/stamps/konata1.gif" width="101" height="57" alt="Konata">
               <img src="assets/images/site/stamps/stamps/kuromi.gif" width="99" height="55" alt="Kuromi">
               <img src="assets/images/site/stamps/stamps/mass_effect_stamp_by_blue_f0x_d1zq16x.png" width="99" height="56" alt="Mass Effect">
-              <img src="assets/images/site/stamps/stamps/sfvu7a.gif" width="99" height="56" alt="">
               <img src="assets/images/site/stamps/stamps/stamp_keith_harring_2.png" width="99" height="57" alt="Keith Haring">
               <img src="assets/images/site/stamps/stamps/turbuggy.png" width="99" height="56" alt="Turbuggy">
             </div>
@@ -142,6 +192,67 @@
           <img src="assets/images/site/gifs/lemme_break_it_down.gif" alt="">
         </div>
       </section>
+      <div class="bottom-grid visitor-boxes">
+        <section class="window">
+          <h2 class="window-head">LEAVE A MESSAGE</h2>
+          <form class="window-body visitor-form" id="message-form">
+            <label>Send me a private question, suggestion or message
+              <textarea name="message" maxlength="2000" rows="5" required></textarea>
+            </label>
+            <label class="visitor-identity" hidden>
+              <input type="checkbox" name="signed"> Include my username
+            </label>
+            <p>Only Wolno can read this. Messages are anonymous by default.</p>
+            <button type="submit" class="cta" disabled>Send message</button>
+            <p role="status"></p>
+          </form>
+        </section>
+        <section class="window drawing-window">
+          <h2 class="window-head">DRAW SOMETHING</h2>
+          <div class="window-body">
+            <div class="drawing-editor">
+              <div class="drawing-frame">
+                <canvas width="192" height="96" tabindex="0" aria-label="Drawing canvas"
+                        aria-keyshortcuts="Control+Z Control+Y"></canvas>
+                <canvas class="brush-outline" aria-hidden="true" hidden></canvas>
+              </div>
+              <div class="drawing-tools">
+                <div class="drawing-buttons" role="group" aria-label="Tools">
+                  <button class="aero-button" data-tool="brush" aria-pressed="true" aria-label="Pencil">
+                    <img src="assets/images/site/icons/pencil.png" width="44" height="44" alt="">
+                  </button>
+                  <button class="aero-button" data-tool="fill" aria-pressed="false" aria-label="Fill">
+                    <img src="assets/images/site/icons/fill.png" width="44" height="44" alt="">
+                  </button>
+                  <button class="aero-button" data-tool="picker" aria-pressed="false" aria-label="Eyedropper">
+                    <img src="assets/images/site/icons/eyedrop.png" width="44" height="44" alt="">
+                  </button>
+                  <button class="aero-button" data-tool="eraser" aria-pressed="false" aria-label="Eraser">
+                    <img src="assets/images/site/icons/erase.png" width="44" height="44" alt="">
+                  </button>
+                </div>
+                <div class="drawing-buttons">
+                  <label>Size <input type="range" min="1" max="24" value="3" aria-label="Brush size"> <output>3</output></label>
+                  <select aria-label="Brush shape"><option value="circle">Round</option><option value="square">Square</option></select>
+                </div>
+                <div class="drawing-palette" id="drawing-palette" aria-label="Inu-sual palette"></div>
+                <button type="button" class="aero-button" data-more-colors aria-expanded="false"
+                        aria-controls="drawing-palette">More colors</button>
+              </div>
+              <div class="drawing-buttons">
+                <button class="aero-button" data-expand>Enlarge</button>
+                <button class="aero-button" data-save>Save PNG</button>
+                <button class="cta" data-send disabled>Send anonymously</button>
+              </div>
+              <p role="status"></p>
+            </div>
+            <p class="drawing-note">Wolno may share approved drawings in the <a href="pages/drawings">visitor gallery</a>.</p>
+          </div>
+        </section>
+      </div>
+      <dialog class="window drawing-dialog" aria-label="Enlarged drawing">
+        <button class="aero-button drawing-close" type="button">Close</button>
+      </dialog>
       <div class="bottom-grid">
         <section class="window">
           <h2 class="window-head">LATEST CHAPTER</h2>

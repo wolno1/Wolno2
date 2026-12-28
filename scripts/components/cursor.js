@@ -3,6 +3,7 @@ let lastSpark = 0;
 let silverSpark = false;
 
 document.addEventListener('pointermove', event => {
+  if (event.target.closest('.drawing-frame')) return;
   if (event.pointerType !== 'mouse' || reducedMotion.matches || document.querySelector('dialog[open], [role=dialog][aria-hidden=false]')) return;
   if (event.timeStamp - lastSpark < 32) return;
   lastSpark = event.timeStamp;

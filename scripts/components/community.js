@@ -148,6 +148,7 @@
     const firebase = app.initializeApp(config);
     const session = auth.getAuth(firebase);
     const db = store.getFirestore(firebase);
+    window.wolnoVisitors?.connect(auth, session, store, db);
     window.artFavorites?.connect(auth, session, store, db);
     const profile = uid => store.doc(db, 'perfiles', uid);
     const user = uid => store.doc(db, 'user', uid);
@@ -481,6 +482,7 @@
     async function showProfile(current) {
       account.querySelector('.logout').hidden = !current;
       account.querySelector('.profile-favorites').hidden = !current;
+      account.querySelector('.profile-inbox').hidden = true;
       account.querySelector('.guest').hidden = !!current;
       form.hidden = true;
       if (!current) return;
@@ -491,6 +493,7 @@
       const details = publicData.data();
       currentPhoto = details?.foto;
       const banned = privateData.data()?.baneado;
+      account.querySelector('.profile-inbox').hidden = privateData.data()?.foto !== 'Portraits/Aws.jpg';
       account.querySelector('.account-email').textContent = current.email;
       form.elements.username.value = details?.nombreUsuario || '';
       setupPortraitPicker(form, details?.foto);
@@ -1070,7 +1073,9 @@
         }
         if (section === postedSection) resetForm();
       } catch (error) {
-        status.textContent = errorMessage(error);
+        status.textContent = error.code === 'permission-denied'
+          ? 'Check your comment for blocked words or check your account status.'
+          : errorMessage(error);
       } finally {
         submit.disabled = false;
       }
@@ -1085,6 +1090,7 @@
       <p>When you sign up or log in, your browser sends your email and password to Firebase Authentication over HTTPS. Firebase stores a password hash, a one-way representation it uses to verify your password.</p>
       <p>I’m Wolno, the site owner. I can see your email in Firebase, but I can’t read or recover your password. If you forget it, Firebase can email you a link to set a new one.</p>
       <p>Your display name, portrait and comments are public. Firestore stores them with your account ID. Its access rules restrict profile and comment edits to their owners. I can also moderate accounts and comments.</p>
+      <p>Guestbook entries are public. Only I can read messages and drawings sent from the homepage. Anonymous submissions leave out your name and account ID.</p>
       <p>Reply emails are on by default. I use your verified email address to send you a link when someone replies to your comment. You can turn these emails off under My Profile.</p>
       <p>If you enable browser notifications, I store a Firebase installation ID for that browser to send reply alerts. You can disable them in My Profile or log out on that device.</p>
       <p>Your browser keeps you signed in. Firestore saves when you last read your replies so your notification count stays in sync across devices. Log out when you’re done on a shared device.</p>`;
@@ -1116,6 +1122,7 @@
       </div>`;
   }
   start().catch(() => {
+    window.wolnoVisitors?.unavailable();
     const panel = account || discussion || artworkDiscussion;
     if (!panel) return;
     panel.querySelector('.window-body > [role="status"]').textContent = location.protocol === 'file:'
