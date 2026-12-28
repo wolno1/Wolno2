@@ -35,8 +35,38 @@ window.wolnoDrawing = (() => {
     context.putImageData(image, 0, 0);
   }
 
+  function savePNG(canvas, filename = 'wolno-art.png') {
+    const output = document.createElement('canvas');
+    const scale = 4;
+    const header = 40;
+    const border = 4;
+    output.width = canvas.width * scale + border * 2;
+    output.height = canvas.height * scale + header + border;
+    const image = output.getContext('2d');
+    const silver = image.createLinearGradient(0, 0, 0, header);
+    silver.addColorStop(0, '#ffffff');
+    silver.addColorStop(0.48, '#818192');
+    silver.addColorStop(0.51, '#e1e1ee');
+    silver.addColorStop(1, '#bbbaca');
+    image.fillStyle = '#bbbaca';
+    image.fillRect(0, 0, output.width, output.height);
+    image.fillStyle = silver;
+    image.fillRect(0, 0, output.width, header);
+    image.fillStyle = '#1b1020';
+    image.font = 'italic bold 24px Arial, sans-serif';
+    image.textAlign = 'center';
+    image.textBaseline = 'middle';
+    image.fillText('wolno.art', output.width / 2, header / 2);
+    image.imageSmoothingEnabled = false;
+    image.drawImage(canvas, border, header, canvas.width * scale, canvas.height * scale);
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = output.toDataURL('image/png');
+    link.click();
+  }
+
   const editor = document.querySelector('.drawing-editor');
-  if (!editor) return { paint };
+  if (!editor) return { paint, savePNG };
   const canvas = editor.querySelector('canvas');
   const context = canvas.getContext('2d');
   const outline = editor.querySelector('.brush-outline');
@@ -279,35 +309,7 @@ window.wolnoDrawing = (() => {
     expand.textContent = 'Enlarge';
     expand.focus();
   };
-  editor.querySelector('[data-save]').onclick = () => {
-    const output = document.createElement('canvas');
-    const scale = 4;
-    const header = 40;
-    const border = 4;
-    output.width = canvas.width * scale + border * 2;
-    output.height = canvas.height * scale + header + border;
-    const image = output.getContext('2d');
-    const silver = image.createLinearGradient(0, 0, 0, header);
-    silver.addColorStop(0, '#ffffff');
-    silver.addColorStop(0.48, '#818192');
-    silver.addColorStop(0.51, '#e1e1ee');
-    silver.addColorStop(1, '#bbbaca');
-    image.fillStyle = '#bbbaca';
-    image.fillRect(0, 0, output.width, output.height);
-    image.fillStyle = silver;
-    image.fillRect(0, 0, output.width, header);
-    image.fillStyle = '#1b1020';
-    image.font = 'italic bold 24px Arial, sans-serif';
-    image.textAlign = 'center';
-    image.textBaseline = 'middle';
-    image.fillText('wolno.art', output.width / 2, header / 2);
-    image.imageSmoothingEnabled = false;
-    image.drawImage(canvas, border, header, canvas.width * scale, canvas.height * scale);
-    const link = document.createElement('a');
-    link.download = 'wolno-art.png';
-    link.href = output.toDataURL('image/png');
-    link.click();
-  };
+  editor.querySelector('[data-save]').onclick = () => savePNG(canvas);
   send.onclick = async () => {
     if (!pixels.some(value => value)) {
       status.textContent = 'Draw something first!';
@@ -334,5 +336,5 @@ window.wolnoDrawing = (() => {
       send.disabled = false;
     }
   };
-  return { paint };
+  return { paint, savePNG };
 })();

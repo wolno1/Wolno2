@@ -70,6 +70,12 @@ window.wolnoVisitors = (() => {
         const canvas = document.createElement('canvas');
         window.wolnoDrawing.paint(canvas, data.dibujo.toUint8Array());
         card.append(canvas);
+        const download = document.createElement('button');
+        download.type = 'button';
+        download.className = 'aero-button';
+        download.textContent = 'Download PNG';
+        download.onclick = () => window.wolnoDrawing.savePNG(canvas, `wolno-art-${doc.id}.png`);
+        card.append(download);
         if (admin) {
           const move = document.createElement('button');
           move.type = 'button';
