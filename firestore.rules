@@ -44,6 +44,13 @@ service cloud.firestore {
         && request.resource.data.motivoBaneo == '';
     }
 
+    match /preferencias/{uid} {
+      allow get: if owner(uid);
+      allow create, update: if owner(uid)
+        && request.resource.data.keys().hasOnly(['emailRespuestas'])
+        && request.resource.data.emailRespuestas is bool;
+    }
+
     match /perfiles/{uid} {
       allow get: if true;
       allow create: if owner(uid) && validProfile(uid)

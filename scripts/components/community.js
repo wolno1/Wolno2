@@ -129,9 +129,10 @@
     const db = store.getFirestore(firebase);
     const profile = uid => store.doc(db, 'perfiles', uid);
     const user = uid => store.doc(db, 'user', uid);
+    const preferences = uid => store.doc(db, 'preferencias', uid);
     const claim = name => store.doc(db, 'nombres', name.toLowerCase());
 
-    async function saveProfile(uid, name, photo) {
+    async function saveProfile(uid, name, photo, emailReplies) {
       await store.runTransaction(db, async tx => {
         const [privateData, current, requested] = await Promise.all([
           tx.get(user(uid)), tx.get(profile(uid)), tx.get(claim(name))
@@ -149,11 +150,13 @@
         }
         if (!requested.exists()) tx.set(claim(name), { uid });
         tx.set(profile(uid), { nombreUsuario: name, foto: photo });
+        if (emailReplies === false) tx.set(preferences(uid), { emailRespuestas: false });
       });
     }
 
     setupNavigation(auth, session, store, db, profile);
     if (account) {
+      if (account.dataset.account === 'profile') setupEmailSettings(auth, session, store, preferences);
       setupAccount(auth, session, store, profile, user, saveProfile, claim);
     } else if (discussion) {
       setupDiscussion(auth, session, store, db, profile, user);
@@ -205,6 +208,74 @@
         }
       });
     }
+  }
+
+  function setupEmailSettings(auth, session, store, preferences) {
+    const settings = account.querySelector('.email-settings');
+    const checkbox = settings.querySelector('input');
+    const verify = settings.querySelector('.verify-email');
+    const status = settings.querySelector('.email-status');
+
+    function showStatus(current) {
+      verify.hidden = !checkbox.checked || current.emailVerified;
+      status.textContent = !checkbox.checked ? 'Reply emails are off.'
+        : current.emailVerified ? 'Reply emails are on.'
+        : 'Verify your email to start receiving replies. Reload this page after verifying.';
+    }
+
+    auth.onAuthStateChanged(session, async current => {
+      settings.hidden = !current;
+      if (!current) return;
+      checkbox.disabled = true;
+      verify.hidden = true;
+      status.textContent = 'Loading email settings…';
+      try {
+        const snapshot = await store.getDoc(preferences(current.uid));
+        if (session.currentUser !== current) return;
+        checkbox.checked = snapshot.data()?.emailRespuestas !== false;
+        checkbox.disabled = false;
+        showStatus(current);
+        if (!current.emailVerified && checkbox.checked) {
+          await auth.reload(current);
+          if (session.currentUser === current) showStatus(current);
+        }
+      } catch {
+        if (session.currentUser === current) status.textContent = 'Could not refresh email settings. Reload to retry.';
+      }
+    });
+
+    checkbox.addEventListener('change', async () => {
+      const current = session.currentUser;
+      if (!current) return;
+      checkbox.disabled = true;
+      verify.hidden = true;
+      status.textContent = 'Saving…';
+      try {
+        await store.setDoc(preferences(current.uid), { emailRespuestas: checkbox.checked });
+        if (session.currentUser === current) showStatus(current);
+      } catch {
+        if (session.currentUser !== current) return;
+        checkbox.checked = !checkbox.checked;
+        showStatus(current);
+        status.textContent = 'Could not save this change. Try again.';
+      } finally {
+        if (session.currentUser === current) checkbox.disabled = false;
+      }
+    });
+
+    verify.addEventListener('click', async () => {
+      const current = session.currentUser;
+      if (!current) return;
+      verify.disabled = true;
+      try {
+        await auth.sendEmailVerification(current);
+        if (session.currentUser === current) status.textContent = 'Check your inbox, then reload this page.';
+      } catch (error) {
+        if (session.currentUser === current) status.textContent = errorMessage(error);
+      } finally {
+        verify.disabled = false;
+      }
+    });
   }
 
   function setupAccount(auth, session, store, profile, user, saveProfile, claim) {
@@ -300,7 +371,17 @@
               throw { code: 'name-taken' };
             }
             const result = await auth.createUserWithEmailAndPassword(session, email, password);
-            await saveProfile(result.user.uid, name, photo);
+            const emailReplies = fields.has('emailReplies');
+            await saveProfile(result.user.uid, name, photo, emailReplies);
+            if (emailReplies && !result.user.emailVerified) {
+              try {
+                await auth.sendEmailVerification(result.user);
+              } catch {
+                // The profile page lets the user retry verification.
+                location.replace(accountUrl('profile'));
+                return;
+              }
+            }
           } else {
             await auth.signInWithEmailAndPassword(session, email, password);
           }
@@ -685,6 +766,7 @@
       <p>When you sign up or log in, your browser sends your email and password to Firebase Authentication over HTTPS. Firebase stores a password hash, a one-way representation it uses to verify your password.</p>
       <p>I’m Wolno, the site owner. I can see your email in Firebase, but I can’t read or recover your password. If you forget it, Firebase can email you a link to set a new one.</p>
       <p>Your display name, portrait and comments are public. Firestore stores them with your account ID. Its access rules restrict profile and comment edits to their owners. I can also moderate accounts and comments.</p>
+      <p>Reply emails are on by default. I use your verified email address to send you a link when someone replies to your comment. You can turn these emails off under My Profile.</p>
       <p>Your browser keeps you signed in and remembers which replies you’ve read. Log out when you’re done on a shared device.</p>`;
     account.querySelector('.window-body').append(privacy);
   }
