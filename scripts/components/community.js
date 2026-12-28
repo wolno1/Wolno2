@@ -353,8 +353,30 @@
       verify.hidden = !checkbox.checked || current.emailVerified;
       status.textContent = !checkbox.checked ? 'Reply emails are off.'
         : current.emailVerified ? 'Reply emails are on.'
-        : 'Verify your email to start receiving replies. Reload this page after verifying.';
+        : 'Verify your email to start receiving replies.';
     }
+
+    let refreshing = false;
+    async function refreshVerification() {
+      const current = session.currentUser;
+      if (!current || current.emailVerified || !checkbox.checked || checkbox.disabled || refreshing) return;
+      refreshing = true;
+      try {
+        await auth.reload(current);
+        if (session.currentUser === current) showStatus(current);
+      } catch {
+        if (session.currentUser === current) status.textContent = 'Could not check verification. Reload to try again.';
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshVerification();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) refreshVerification();
+    });
 
     auth.onAuthStateChanged(session, async current => {
       settings.hidden = !current;
@@ -368,10 +390,7 @@
         checkbox.checked = snapshot.data()?.emailRespuestas !== false;
         checkbox.disabled = false;
         showStatus(current);
-        if (!current.emailVerified && checkbox.checked) {
-          await auth.reload(current);
-          if (session.currentUser === current) showStatus(current);
-        }
+        refreshVerification();
       } catch {
         if (session.currentUser === current) status.textContent = 'Could not refresh email settings. Reload to retry.';
       }
@@ -402,7 +421,7 @@
       verify.disabled = true;
       try {
         await auth.sendEmailVerification(current);
-        if (session.currentUser === current) status.textContent = 'Check your inbox, then reload this page.';
+        if (session.currentUser === current) status.textContent = 'Check your inbox, then return to this page.';
       } catch (error) {
         if (session.currentUser === current) status.textContent = errorMessage(error);
       } finally {
@@ -414,7 +433,7 @@
   function setupAccount(auth, session, store, profile, user, saveProfile, claim) {
     const page = account.dataset.account;
     const form = account.querySelector('form');
-    const status = account.querySelector('[role="status"]');
+    const status = account.querySelector('.window-body > [role="status"]');
     const submit = form.querySelector('button');
     let busy = false;
     let currentPhoto;
@@ -924,7 +943,7 @@
   start().catch(() => {
     const panel = account || discussion;
     if (!panel) return;
-    panel.querySelector('[role="status"]').textContent = location.protocol === 'file:'
+    panel.querySelector('.window-body > [role="status"]').textContent = location.protocol === 'file:'
       ? 'Open the site over HTTP or HTTPS to use accounts and comments.'
       : 'Unable to connect. Please reload the page.';
     const submit = panel.querySelector('[type="submit"]');
