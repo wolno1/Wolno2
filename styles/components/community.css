@@ -14,11 +14,11 @@
   font: inherit;
 }
 .account .guest, .comment-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.email-settings { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
-.email-settings h2 { font-size: 14px; }
+.email-settings, .push-settings { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.email-settings h2, .push-settings h2 { font-size: 14px; }
 .account .email-choice { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
 .account .email-choice input { width: 16px; height: 16px; margin: 2px 0 0; flex: none; accent-color: var(--pink); }
-.email-status { font-size: 12px; color: var(--text-secondary); }
+.email-status, .push-status { font-size: 12px; color: var(--text-secondary); }
 .account .avatar { width: 92px; height: 92px; object-fit: contain; margin: auto; }
 .portrait-picker {
   min-width: 0;

@@ -1,0 +1,13 @@
+{
+  "name": "wolno.art",
+  "short_name": "Wolno",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#1b1b22",
+  "background_color": "#050506",
+  "icons": [
+    { "src": "/assets/images/site/icon.jpg", "sizes": "400x400", "type": "image/jpeg" }
+  ]
+}

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My account | Wolno</title>
   <link rel="icon" href="../../assets/images/site/icon.jpg">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../../assets/images/site/icon.jpg">
   <link rel="stylesheet" href="../../styles/global.css">
   <link rel="stylesheet" href="../../styles/components/navigation.css">
   <link rel="stylesheet" href="../../styles/components/footer.css">
@@ -41,6 +43,12 @@
           </label>
           <p class="email-status" role="status"></p>
           <button class="aero-button verify-email" type="button" hidden>Send verification email</button>
+        </section>
+        <section class="push-settings" hidden>
+          <h2>Browser notifications</h2>
+          <p>Get a notification on this device when someone replies to your comment.</p>
+          <button type="button" class="aero-button push-toggle" disabled>Enable notifications on this device</button>
+          <p class="push-status" role="status"></p>
         </section>
         <p role="status">Connecting…</p>
       </div>

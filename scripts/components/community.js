@@ -154,16 +154,20 @@
       });
     }
 
-    setupNavigation(auth, session, store, db, profile);
+    const devices = deviceNotifications(firebase, auth, session, store, db);
+    setupNavigation(auth, session, store, db, profile, devices);
     if (account) {
-      if (account.dataset.account === 'profile') setupEmailSettings(auth, session, store, preferences);
+      if (account.dataset.account === 'profile') {
+        setupEmailSettings(auth, session, store, preferences);
+        devices.setup();
+      }
       setupAccount(auth, session, store, profile, user, saveProfile, claim);
     } else if (discussion) {
       setupDiscussion(auth, session, store, db, profile, user);
     }
   }
 
-  function setupNavigation(auth, session, store, db, profile) {
+  function setupNavigation(auth, session, store, db, profile, devices) {
     const panels = [...document.querySelectorAll('.signed-in')];
     const notifications = panels.map(panel => panel.querySelector('.notifications'));
     const login = navigation.querySelector('.nav-login');
@@ -200,6 +204,7 @@
       button.addEventListener('click', async () => {
         button.disabled = true;
         try {
+          await devices.disable(session.currentUser);
           await auth.signOut(session);
         } catch {
           button.textContent = 'Retry logout';
@@ -208,6 +213,134 @@
         }
       });
     }
+  }
+
+  function deviceNotifications(firebase, auth, session, store, db) {
+    const key = uid => 'wolno:push:' + uid;
+    const device = (uid, fid) => store.doc(db, 'user', uid, 'dispositivos', fid);
+    const loadMessaging = () => import(sdk + 'firebase-messaging.js');
+
+    function registeredId(uid) {
+      try {
+        return localStorage.getItem(key(uid));
+      } catch {
+        return null;
+      }
+    }
+
+    async function disable(current) {
+      if (!current) return;
+      const fid = registeredId(current.uid);
+      if (!fid) return;
+      await store.deleteDoc(device(current.uid, fid));
+      localStorage.removeItem(key(current.uid));
+      // The server no longer targets this device, even if an expired registration cannot be removed.
+      try {
+        const api = await loadMessaging();
+        await api.unregister(api.getMessaging(firebase));
+      } catch {
+        console.warn('The browser could not remove its local push registration.');
+      }
+    }
+
+    async function enable(current, vapidKey) {
+      // Permission must be requested directly from the user's click, especially on iOS.
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted' || session.currentUser !== current) return false;
+      const api = await loadMessaging();
+      const messaging = api.getMessaging(firebase);
+      const registration = await navigator.serviceWorker.register(new URL('firebase-messaging-sw.js', root), {
+        scope: new URL('firebase-cloud-messaging-push-scope/', root).pathname
+      });
+      const fid = await new Promise((resolve, reject) => {
+        const stop = api.onRegistered(messaging, id => {
+          clearTimeout(timer);
+          stop();
+          resolve(id);
+        });
+        const timer = setTimeout(() => {
+          stop();
+          reject(new Error('Registration timed out'));
+        }, 20000);
+        api.register(messaging, { vapidKey, serviceWorkerRegistration: registration }).catch(error => {
+          clearTimeout(timer);
+          stop();
+          reject(error);
+        });
+      });
+      if (session.currentUser !== current) return false;
+      const previous = registeredId(current.uid);
+      const batch = store.writeBatch(db);
+      if (previous && previous !== fid) batch.delete(device(current.uid, previous));
+      batch.set(device(current.uid, fid), { activado: store.serverTimestamp() });
+      await batch.commit();
+      localStorage.setItem(key(current.uid), fid);
+      return true;
+    }
+
+    function setup() {
+      const settings = account.querySelector('.push-settings');
+      const button = settings.querySelector('button');
+      const status = settings.querySelector('.push-status');
+      let vapidKey;
+      let enabled = false;
+
+      function showState() {
+        button.textContent = enabled ? 'Disable notifications on this device' : 'Enable notifications on this device';
+        button.disabled = !enabled && (!vapidKey || Notification.permission === 'denied');
+        status.textContent = Notification.permission === 'denied'
+          ? 'Notifications are blocked. Allow them in your browser settings to receive replies.'
+          : enabled ? 'Notifications are on for this browser.' : 'Notifications are off for this browser.';
+      }
+
+      auth.onAuthStateChanged(session, async current => {
+        settings.hidden = !current;
+        if (!current) return;
+        button.disabled = true;
+        status.textContent = 'Checking this device…';
+        try {
+          const api = await loadMessaging();
+          if (!(await api.isSupported())) {
+            status.textContent = 'This browser cannot receive notifications. On iPhone or iPad, add wolno.art to your Home Screen and open it there.';
+            return;
+          }
+          const config = await store.getDoc(store.doc(db, 'configuracion', 'notificaciones'));
+          if (session.currentUser !== current) return;
+          vapidKey = config.data()?.vapidKey;
+          const fid = registeredId(current.uid);
+          enabled = !!fid && (await store.getDoc(device(current.uid, fid))).exists();
+          if (session.currentUser !== current) return;
+          if (!enabled && !/^[A-Za-z0-9_-]{87}$/.test(vapidKey)) {
+            status.textContent = 'Browser notifications are not configured yet.';
+            return;
+          }
+          showState();
+        } catch {
+          status.textContent = 'Unable to check notifications. Reload to try again.';
+        }
+      });
+
+      button.addEventListener('click', async () => {
+        const current = session.currentUser;
+        if (!current || button.disabled) return;
+        button.disabled = true;
+        status.textContent = 'Updating notifications…';
+        try {
+          if (enabled) {
+            await disable(current);
+            enabled = false;
+          } else {
+            enabled = await enable(current, vapidKey);
+          }
+          showState();
+        } catch {
+          button.disabled = false;
+          status.textContent = 'Could not update notifications. Please try again.';
+        }
+      });
+    }
+
+    return { setup, disable };
   }
 
   function setupEmailSettings(auth, session, store, preferences) {
@@ -767,6 +900,7 @@
       <p>I’m Wolno, the site owner. I can see your email in Firebase, but I can’t read or recover your password. If you forget it, Firebase can email you a link to set a new one.</p>
       <p>Your display name, portrait and comments are public. Firestore stores them with your account ID. Its access rules restrict profile and comment edits to their owners. I can also moderate accounts and comments.</p>
       <p>Reply emails are on by default. I use your verified email address to send you a link when someone replies to your comment. You can turn these emails off under My Profile.</p>
+      <p>If you enable browser notifications, I store a Firebase installation ID for that browser to send reply alerts. You can disable them in My Profile or log out on that device.</p>
       <p>Your browser keeps you signed in and remembers which replies you’ve read. Log out when you’re done on a shared device.</p>`;
     account.querySelector('.window-body').append(privacy);
   }
