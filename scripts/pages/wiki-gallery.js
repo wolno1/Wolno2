@@ -54,6 +54,7 @@
   viewer.querySelector('.lightbox-next').addEventListener('click', () => show(current + 1));
   viewer.querySelectorAll('.lightbox-nav').forEach(button => { button.hidden = images.length === 1; });
   viewer.addEventListener('keydown', event => {
+    if (event.target.closest('textarea, input, select')) return;
     if (event.key === 'ArrowLeft') show(current - 1);
     if (event.key === 'ArrowRight') show(current + 1);
   });

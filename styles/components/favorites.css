@@ -60,6 +60,82 @@
 .favorite-card span { display: block; padding: 8px 8px 0; }
 .favorite-card:hover { border-color: var(--pink); }
 .favorite-source { display: inline-block; margin-top: 5px; }
+.artwork-comments-toggle { margin-right: 6px; min-height: 35px; }
+.artwork-privacy { font-size: 12px; color: var(--text-muted); }
+.artwork-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 36%);
+  align-items: start;
+  gap: 12px;
+}
+.artwork-page .discussion { margin: 0; }
+.artwork-page-image { text-align: center; min-width: 0; }
+.artwork-page-image img { max-height: 75dvh; object-fit: contain; margin: auto; }
+.artwork-page-image figcaption p { margin-top: 8px; }
+.artwork-discussion { width: 100%; min-width: 0; margin: 0; color: var(--text-primary); }
+.artwork-discussion .comment-list { --indent: 10px; }
+.artwork-discussion .comment { grid-template-columns: 30px minmax(0, 1fr); padding: 8px; gap: 8px; }
+.artwork-discussion .comment.no-avatar { grid-template-columns: minmax(0, 1fr); }
+.artwork-discussion .comment .avatar { width: 30px; height: 30px; }
+.artwork-discussion .comment time { display: block; margin-left: 0; }
+.artwork-discussion .window-head { position: sticky; top: 0; z-index: 1; }
+.notebook-lightbox .artwork-comments-toggle {
+  position: absolute;
+  bottom: 10px;
+  right: calc(50% + 6px);
+}
+.notebook-lightbox:has(.artwork-comments-toggle) .favorite-toggle {
+  left: calc(50% + 6px);
+  transform: none;
+}
+dialog.with-comments[open], .portfolio-lightbox.active.with-comments, .notebook-lightbox.is-open.with-comments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 410px);
+  gap: 14px;
+  align-items: center;
+  padding: 58px 54px 16px;
+  overflow: auto;
+}
+.with-comments[open] { width: 100%; max-width: none; height: 100%; max-height: none; }
+.with-comments .artwork-discussion { max-height: calc(100dvh - 74px); overflow: auto; }
+.with-comments .lightbox-figure { min-width: 0; }
+.with-comments .lightbox-figure > img { max-height: 56dvh; }
+.with-comments .lightbox-next { right: calc(clamp(300px, 34vw, 410px) + 26px); }
+.with-comments .lightbox-prev { left: 6px; }
+.with-comments .lightbox-next, .with-comments .lightbox-prev { width: 34px; }
+.with-comments[aria-labelledby="art-title"] > img { max-width: 100%; max-height: 65dvh; }
+.with-comments[aria-labelledby="art-title"] > form { grid-column: 1; flex-wrap: wrap; }
+.with-comments[aria-labelledby="art-title"] .artwork-discussion { grid-area: 1 / 2 / 3 / 3; }
+.notebook-lightbox.is-open.with-comments { padding-bottom: 64px; }
+.notebook-lightbox.with-comments > img { max-height: calc(100dvh - 122px); }
+.notebook-lightbox.with-comments .artwork-discussion { max-height: calc(100dvh - 122px); }
+@media (max-width: 800px) {
+  .artwork-page { grid-template-columns: minmax(0, 1fr); }
+  dialog.with-comments[open], .portfolio-lightbox.active.with-comments, .notebook-lightbox.is-open.with-comments {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 56px 10px 10px;
+    align-items: start;
+    align-content: start;
+  }
+  .with-comments .lightbox-figure { max-width: 100%; }
+  .with-comments .lightbox-figure > img, .with-comments[aria-labelledby="art-title"] > img,
+  .notebook-lightbox.with-comments > img { max-height: 36dvh; }
+  .with-comments .artwork-discussion, .notebook-lightbox.with-comments .artwork-discussion {
+    max-height: none;
+    overflow: visible;
+  }
+  .with-comments .lightbox-prev, .with-comments .lightbox-next { top: 20dvh; }
+  .with-comments .lightbox-next { right: 6px; }
+  .with-comments[aria-labelledby="art-title"] .artwork-discussion { grid-area: auto; }
+  .notebook-lightbox.with-comments .favorite-toggle, .notebook-lightbox.with-comments .artwork-comments-toggle {
+    position: static;
+    transform: none;
+  }
+  .notebook-lightbox.is-open.with-comments { grid-template-columns: 1fr 1fr; }
+  .notebook-lightbox.with-comments > img, .notebook-lightbox.with-comments .artwork-discussion {
+    grid-column: 1 / -1;
+  }
+}
 @media (max-width: 640px) {
   .favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .lightbox-figure:has(.favorite-toggle) > img { max-height: 58dvh; }

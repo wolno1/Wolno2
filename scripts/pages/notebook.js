@@ -208,6 +208,13 @@
     window.setTimeout(()=>{button.textContent='Copy share link';},1800);
   }
   function openLightbox(){if($('notebookArtButton').classList.contains('is-loading'))return;lastFocus=document.activeElement;$('notebookLightbox').classList.add('is-open');$('notebookLightbox').setAttribute('aria-hidden','false');document.body.classList.add('notebook-modal-open');document.querySelector('.notebook-lightbox-close').focus();}
-  function closeLightbox(){$('notebookLightbox').classList.remove('is-open');$('notebookLightbox').setAttribute('aria-hidden','true');document.body.classList.remove('notebook-modal-open');if(lastFocus)lastFocus.focus();}
+  function closeLightbox(){
+    $('notebookLightbox').classList.remove('is-open');
+    $('notebookLightbox').setAttribute('aria-hidden','true');
+    document.body.classList.remove('notebook-modal-open');
+    artFavorites.close();
+    artFavorites.show(document.querySelector('.notebook-toolbar .favorite-toggle'), artworkSource(entries[current].image));
+    if(lastFocus)lastFocus.focus();
+  }
   function formatDate(date){if(!date)return'DATE TO EDIT';const parsed=new Date(`${date}T00:00:00`);return Number.isNaN(parsed.getTime())?date:new Intl.DateTimeFormat('en-GB',{year:'2-digit',month:'2-digit',day:'2-digit'}).format(parsed);}
 })();

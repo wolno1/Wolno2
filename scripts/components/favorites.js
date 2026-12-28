@@ -15,6 +15,13 @@ window.artFavorites = (() => {
   let messageKey = '';
   let messageTimer;
   let onGalleryChange;
+  const discussion = document.querySelector('.artwork-page') ? null : document.createElement('section');
+  if (discussion) {
+    discussion.className = 'window discussion artwork-discussion';
+    discussion.dataset.comments = '';
+    discussion.hidden = true;
+  }
+  let commentsButton;
 
   function keyFor(source) {
     const url = new URL(source, document.baseURI);
@@ -80,10 +87,35 @@ window.artFavorites = (() => {
       return;
     }
     button.onclick = () => toggle(key);
+    const viewer = button.closest('dialog, .portfolio-lightbox, .notebook-lightbox');
+    if (viewer) {
+      if (!commentsButton) {
+        commentsButton = document.createElement('button');
+        commentsButton.type = 'button';
+        commentsButton.className = 'aero-button artwork-comments-toggle';
+        commentsButton.textContent = 'Comments';
+        commentsButton.setAttribute('aria-expanded', 'false');
+        commentsButton.onclick = () => setCommentsOpen(discussion.hidden);
+        button.before(commentsButton);
+        viewer.append(discussion);
+      }
+      if (!discussion.hidden) discussion.dataset.comments = 'art:' + key;
+    }
     if (key === currentKey) return;
-    close();
+    stopCount?.();
+    total = null;
     currentKey = key;
     watchCount();
+  }
+
+  function setCommentsOpen(open) {
+    if (!commentsButton) return;
+    discussion.hidden = !open;
+    discussion.dataset.comments = open ? 'art:' + currentKey : '';
+    commentsButton.setAttribute('aria-expanded', String(open));
+    commentsButton.closest('dialog, .portfolio-lightbox, .notebook-lightbox').classList.toggle('with-comments', open);
+    if (open) discussion.querySelector('.window-head')?.focus();
+    else commentsButton.focus();
   }
 
   function watchCount() {
@@ -100,6 +132,7 @@ window.artFavorites = (() => {
   }
 
   function close() {
+    if (discussion && !discussion.hidden) setCommentsOpen(false);
     stopCount?.();
     stopCount = null;
     currentKey = '';
@@ -196,5 +229,5 @@ window.artFavorites = (() => {
     render(saved, uid, ready, failed);
   }
 
-  return { keyFor, sourceFor, mark, show, close, connect, gallery };
+  return { keyFor, sourceFor, mark, show, close, connect, gallery, discussion };
 })();

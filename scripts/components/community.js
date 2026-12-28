@@ -3,7 +3,8 @@
 (function () {
   const root = new URL('../../', document.currentScript.src);
   const account = document.querySelector('[data-account]');
-  const discussion = document.querySelector('[data-comments]');
+  const discussion = document.querySelector('[data-comments]:not(.artwork-discussion)');
+  const artworkDiscussion = window.artFavorites?.discussion;
   const navigation = document.querySelector('.nav-session');
   const collections = { Inu: 6, Milo: 2, Abigail: 4, Chloe: 6, Laika: 7, Roxanne: 4, Skye: 3 };
   const portraits = Object.entries(collections).flatMap(([character, count]) =>
@@ -88,9 +89,10 @@
     showGroup(current);
   }
 
-  function accountUrl(page) {
+  function accountUrl(page, section) {
     const url = new URL('pages/auth/' + page, root);
-    const from = discussion ? location.pathname + location.search + '#comments'
+    const from = section?.startsWith('art:') ? '/pages/artwork?work=' + encodeURIComponent(section.slice(4)) + '#comments'
+      : discussion ? location.pathname + location.search + '#comments'
       : new URLSearchParams(location.search).get('from');
     if (from) url.searchParams.set('from', from);
     return url;
@@ -100,7 +102,7 @@
     const from = new URLSearchParams(location.search).get('from');
     if (!from?.startsWith('/pages/')) return false;
     const url = new URL(from, root);
-    if (url.origin !== location.origin || !/^\/pages\/(reader|wiki\/(characters|comics)\/[a-z-]+)$/.test(url.pathname)) {
+    if (url.origin !== location.origin || !/^\/pages\/(artwork|reader|wiki\/(characters|comics)\/[a-z-]+)$/.test(url.pathname)) {
       return false;
     }
     location.replace(url);
@@ -163,9 +165,9 @@
         devices.setup();
       }
       setupAccount(auth, session, store, profile, user, saveProfile, claim);
-    } else if (discussion) {
-      setupDiscussion(auth, session, store, db, profile, user);
     }
+    if (discussion) setupDiscussion(auth, session, store, db, profile, user, discussion);
+    if (artworkDiscussion) setupDiscussion(auth, session, store, db, profile, user, artworkDiscussion);
   }
 
   function setupNavigation(auth, session, store, db, profile, devices) {
@@ -576,7 +578,10 @@
   function replyUrl(reply) {
     const [type, group, id] = reply.seccionId.split(':');
     const url = new URL('pages/reader', root);
-    if (type === 'wiki') {
+    if (type === 'art') {
+      url.pathname = new URL('pages/artwork', root).pathname;
+      url.searchParams.set('work', group);
+    } else if (type === 'wiki') {
       url.pathname = new URL('pages/wiki/' + (group === 'personaje' ? 'characters' : 'comics') + '/' + id, root).pathname;
     } else {
       url.searchParams.set('comic', group);
@@ -710,7 +715,7 @@
     return ordered;
   }
 
-  function setupDiscussion(auth, session, store, db, profile, user) {
+  function setupDiscussion(auth, session, store, db, profile, user, discussion) {
     const list = discussion.querySelector('.comment-list');
     const status = discussion.querySelector('[role="status"]');
     const form = discussion.querySelector('form');
@@ -732,10 +737,10 @@
     function showGuestLinks() {
       guest.replaceChildren();
       const login = document.createElement('a');
-      login.href = accountUrl('login');
+      login.href = accountUrl('login', section);
       login.textContent = 'Log in';
       const register = document.createElement('a');
-      register.href = accountUrl('register');
+      register.href = accountUrl('register', section);
       register.textContent = 'create an account';
       guest.append(login, ' or ', register, ' to comment.');
     }
@@ -843,7 +848,7 @@
 
     function loadSection() {
       const next = discussion.dataset.comments;
-      if (!next || next === section) return;
+      if (next === section) return;
       section = next;
       unsubscribe?.();
       resetForm();
@@ -851,6 +856,7 @@
       thread = [];
       watchAuthors();
       list.replaceChildren();
+      if (!section) return;
       if (!session.currentUser) showGuestLinks();
       status.textContent = 'Loading comments…';
       const query = store.query(store.collection(db, 'comentario'), store.where('seccionId', '==', section));
@@ -891,7 +897,7 @@
         guest.textContent = privateData.data()?.baneado ? 'This account is suspended.' : '';
         if (!canPost && !privateData.data()?.baneado) {
           const link = document.createElement('a');
-          link.href = accountUrl('profile');
+          link.href = accountUrl('profile', section);
           link.textContent = 'Finish setting up your profile';
           guest.append(link);
         }
@@ -941,10 +947,12 @@
     account.querySelector('.window-body').append(privacy);
   }
   if (account?.dataset.account === 'register') setupPortraitPicker(account.querySelector('form'));
-  if (discussion) {
-    discussion.innerHTML = `
-      <h2 class="window-head">Comments</h2>
+  for (const panel of [discussion, artworkDiscussion]) {
+    if (!panel) continue;
+    panel.innerHTML = `
+      <h2 class="window-head" tabindex="-1">Comments</h2>
       <div class="window-body">
+        ${panel === artworkDiscussion || panel.dataset.comments.startsWith('art:') ? '<p class="artwork-privacy">Comments on this artwork are public.</p>' : ''}
         <p role="status">Connecting…</p>
         <div class="comment-list"></div>
         <p class="guest" hidden></p>
@@ -958,7 +966,7 @@
       </div>`;
   }
   start().catch(() => {
-    const panel = account || discussion;
+    const panel = account || discussion || artworkDiscussion;
     if (!panel) return;
     panel.querySelector('.window-body > [role="status"]').textContent = location.protocol === 'file:'
       ? 'Open the site over HTTP or HTTPS to use accounts and comments.'

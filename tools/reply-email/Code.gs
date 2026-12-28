@@ -142,6 +142,9 @@ function replyLink_(section, id) {
   const [type, group, item] = section.split(':');
   const site = 'https://wolno.art/pages/';
   const hash = '#comment-' + encodeURIComponent(id);
+  if (type === 'art' && /^(portfolio|notebook|wiki%2Fgallery)%2F[^/]+[.](png|jpg|jpeg|jfif|gif|webp|avif)$/.test(group)) {
+    return site + 'artwork?work=' + encodeURIComponent(group) + hash;
+  }
   if (type === 'wiki' && (group === 'personaje' || group === 'comic') && /^[a-z-]+$/.test(item)) {
     return site + 'wiki/' + (group === 'personaje' ? 'characters' : 'comics') + '/' + item + hash;
   }

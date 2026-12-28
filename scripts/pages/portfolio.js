@@ -259,6 +259,7 @@
             close.focus();
             state.keyListener = (event) => {
                 if (event.key === 'Escape') closeLightbox();
+                if (event.target.closest('textarea, input, select')) return;
                 if (event.key === 'ArrowLeft') navigate(-1);
                 if (event.key === 'ArrowRight') navigate(1);
             };

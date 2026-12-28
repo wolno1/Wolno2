@@ -124,7 +124,8 @@ service cloud.firestore {
     }
 
     function validSection(section) {
-      return section.matches('wiki:personaje:(abigail|chloe|inu|laika|milo|roxanne|skye)')
+      return (section.matches('art:[^:]+') && validWork(section.split(':')[1]))
+        || section.matches('wiki:personaje:(abigail|chloe|inu|laika|milo|roxanne|skye)')
         || section.matches('wiki:comic:(hope|inusual-feelings|mcthingies)')
         || section.matches('comic:(hope|inusual-feelings):(all|ch[1-3])')
         || section.matches('comic:mcthingies:(all|ch[1-4])');
