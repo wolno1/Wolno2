@@ -295,41 +295,74 @@
       }
     }
 
-    async function enable(current, vapidKey) {
+    async function registerDevice(api, vapidKey) {
+      if (typeof api.register !== 'function' || typeof api.onRegistered !== 'function') {
+        throw new Error('messaging-sdk-unavailable');
+      }
+      const messaging = api.getMessaging(firebase);
+      let stop;
+      let timer;
+      try {
+        const registered = new Promise(resolve => {
+          stop = api.onRegistered(messaging, resolve);
+        });
+        const timeout = new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('registration-timeout')), 20000);
+        });
+        const registration = api.register(messaging, { vapidKey }).then(() => registered);
+        const fid = await Promise.race([registration, timeout]);
+        if (typeof fid !== 'string' || !/^[A-Za-z0-9_-]{22}$/.test(fid)) {
+          throw new Error('invalid-installation-id');
+        }
+        return fid;
+      } finally {
+        clearTimeout(timer);
+        stop?.();
+      }
+    }
+
+    async function enable(current, vapidKey, status) {
       // Permission must be requested directly from the user's click, especially on iOS.
       const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
       if (permission !== 'granted' || session.currentUser !== current) return false;
+      status.textContent = 'Registering this browser with Firebase Cloud Messaging…';
       const api = await loadMessaging();
-      const messaging = api.getMessaging(firebase);
-      // The SDK waits for /firebase-messaging-sw.js to activate before subscribing.
-      const fid = await new Promise((resolve, reject) => {
-        const stop = api.onRegistered(messaging, id => {
-          clearTimeout(timer);
-          stop();
-          resolve(id);
-        });
-        const timer = setTimeout(() => {
-          stop();
-          reject(new Error('registration-timeout'));
-        }, 20000);
-        api.register(messaging, { vapidKey }).catch(error => {
-          clearTimeout(timer);
-          stop();
-          reject(error);
-        });
-      });
+      const fid = await registerDevice(api, vapidKey);
       if (session.currentUser !== current) return false;
+      status.textContent = 'Saving this device in Firestore…';
       const previous = registeredId(current.uid);
       const batch = store.writeBatch(db);
       if (previous && previous !== fid) batch.delete(device(current.uid, previous));
       batch.set(device(current.uid, fid), { activado: store.serverTimestamp() });
       await batch.commit();
-      localStorage.setItem(key(current.uid), fid);
+      try {
+        localStorage.setItem(key(current.uid), fid);
+      } catch (error) {
+        await store.deleteDoc(device(current.uid, fid));
+        throw error;
+      }
       listen(current);
       return true;
     }
 
-    function notificationError(error) {
+    function notificationError(error, step) {
+      const code = error.code || error.name || 'unknown';
+      if (error.message === 'messaging-sdk-unavailable') {
+        return 'The Firebase SDK does not support device registration. Reload the page and try again.';
+      }
+      if (error.message === 'invalid-installation-id') {
+        return 'Firebase returned an invalid installation ID. Reload this page and try again.';
+      }
+      if (error.code === 'messaging/fid-registration-idb-schema-unavailable' ||
+          error.code === 'messaging/indexed-db-unsupported' || error.name === 'VersionError') {
+        return 'Firebase could not open browser storage. Close other wolno.art tabs and try again in a regular window.';
+      }
+      if (error.name === 'QuotaExceededError' || error.name === 'SecurityError') {
+        return 'The browser blocked storage for wolno.art. Allow site data and try again.';
+      }
+      if (error.code === 'messaging/invalid-vapid-key' || error.name === 'InvalidAccessError') {
+        return 'The Web Push key is invalid. Check the public key in Firebase Cloud Messaging.';
+      }
       if (error.code === 'permission-denied') {
         return 'The browser allowed notifications, but Firestore could not save this device. Check the device access rules.';
       }
@@ -343,7 +376,10 @@
         return 'Allow notifications for wolno.art in your browser settings, then try again.';
       }
       if (error.message === 'registration-timeout') return 'Device registration timed out. Try again.';
-      return 'Could not update notifications. Please try again.';
+      if (error.name === 'AbortError' || error.name === 'NetworkError') {
+        return 'The browser could not connect to its push service. Check your connection and browser settings. (' + code + ')';
+      }
+      return step + ' failed (' + code + '). Reload and try again.';
     }
 
     function setup() {
@@ -399,12 +435,14 @@
             await disable(current);
             enabled = false;
           } else {
-            enabled = await enable(current, vapidKey);
+            enabled = await enable(current, vapidKey, status);
           }
           showState();
         } catch (error) {
           button.disabled = false;
-          status.textContent = notificationError(error);
+          const step = enabled ? 'Removing this device'
+            : status.textContent.startsWith('Saving') ? 'Firestore registration' : 'Push registration';
+          status.textContent = notificationError(error, step);
         }
       });
     }
