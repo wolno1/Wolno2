@@ -11,6 +11,9 @@ window.artFavorites = (() => {
   let total = null;
   let ready = false;
   let failed = false;
+  let message = '';
+  let messageKey = '';
+  let messageTimer;
   let onGalleryChange;
 
   function keyFor(source) {
@@ -44,6 +47,10 @@ window.artFavorites = (() => {
     button.title = label;
     button.setAttribute('aria-label', label + (count ? '. ' + total + ' favorites' : ''));
     button.disabled = !ready || failed || pending.has(key);
+    const status = button.nextElementSibling;
+    if (status?.classList.contains('favorite-status')) {
+      status.textContent = failed || messageKey === key ? message : '';
+    }
   }
 
   function refresh() {
@@ -58,6 +65,12 @@ window.artFavorites = (() => {
   }
 
   function show(button, source) {
+    if (!button.nextElementSibling?.classList.contains('favorite-status')) {
+      const status = document.createElement('span');
+      status.className = 'favorite-status';
+      status.setAttribute('role', 'status');
+      button.after(status);
+    }
     delete button.dataset.favorite;
     mark(button, source);
     const key = button.dataset.favorite;
@@ -66,7 +79,7 @@ window.artFavorites = (() => {
       close();
       return;
     }
-    button.onclick = () => toggle(key, button);
+    button.onclick = () => toggle(key);
     if (key === currentKey) return;
     close();
     currentKey = key;
@@ -93,7 +106,7 @@ window.artFavorites = (() => {
     total = null;
   }
 
-  async function toggle(key, button) {
+  async function toggle(key) {
     if (!uid) {
       location.assign(new URL('pages/auth/login', root));
       return;
@@ -104,6 +117,9 @@ window.artFavorites = (() => {
     const count = store.doc(db, 'conteosFavoritos', key);
     const adding = !saved.has(key);
     const wiki = location.pathname.match(/\/wiki\/characters\/([a-z]+)(?:\.html)?$/)?.[1] || '';
+    clearTimeout(messageTimer);
+    messageKey = key;
+    message = 'Saving…';
     pending.add(key);
     refresh();
     try {
@@ -115,14 +131,24 @@ window.artFavorites = (() => {
         else tx.delete(favorite);
         tx.set(count, { total: value + (adding ? 1 : -1) });
       });
-    } catch {
-      if (uid === owner) {
-        const status = document.createElement('span');
-        status.className = 'favorite-error';
-        status.setAttribute('role', 'alert');
-        status.textContent = 'Could not update favorites. Please try again.';
-        button.after(status);
-        setTimeout(() => status.remove(), 4000);
+      if (uid === owner && messageKey === key) {
+        message = adding ? 'Saved to My Favorites.' : 'Removed from My Favorites.';
+        messageTimer = setTimeout(() => {
+          message = '';
+          refresh();
+        }, 3000);
+      }
+    } catch (error) {
+      if (uid === owner && messageKey === key) {
+        message = error.code === 'permission-denied'
+          ? 'Firestore denied the save. Check the favorites rules and your account status.'
+          : 'Could not save this favorite. Check your connection and try again.';
+        if (error.code === 'permission-denied') {
+          const account = await store.getDoc(store.doc(db, 'user', owner)).catch(() => null);
+          if (uid !== owner || messageKey !== key) return;
+          if (account && !account.exists()) message = 'Your account record is missing. Finish setting up your profile.';
+          else if (account?.data()?.baneado) message = 'This account is suspended.';
+        }
       }
     } finally {
       pending.delete(key);
@@ -141,6 +167,9 @@ window.artFavorites = (() => {
       uid = user?.uid;
       ready = !uid;
       failed = false;
+      clearTimeout(messageTimer);
+      message = '';
+      messageKey = '';
       refresh();
       onGalleryChange?.(saved, uid, ready, failed);
       if (!uid) return;
@@ -151,8 +180,11 @@ window.artFavorites = (() => {
         ready = true;
         refresh();
         onGalleryChange?.(saved, uid, ready, failed);
-      }, () => {
+      }, error => {
         failed = true;
+        message = error.code === 'permission-denied'
+          ? 'Firestore denied access to your favorites. Check the favorites rules.'
+          : 'Could not load your favorites. Reload the page to retry.';
         refresh();
         onGalleryChange?.(saved, uid, ready, failed);
       });

@@ -11,7 +11,10 @@
   background: var(--aero-pink);
 }
 .favorite-toggle:disabled { cursor: default; opacity: .65; }
-.favorite-error { color: #ffb3c6; font-size: 12px; }
+.favorite-status { display: block; color: #ffb3e2; font-size: 12px; }
+.favorite-status:empty { display: none; }
+.notebook-lightbox .favorite-status { position: absolute; bottom: 55px; padding: 5px; background: #111116; }
+.notebook-toolbar .favorite-status { flex-basis: 100%; }
 [data-favorite].is-favorite:not(.favorite-toggle) { position: relative; }
 [data-favorite].is-favorite:not(.favorite-toggle)::before {
   content: '♥';
