@@ -358,7 +358,8 @@
         button.disabled = !enabled && (!vapidKey || Notification.permission === 'denied');
         status.textContent = Notification.permission === 'denied'
           ? 'Notifications are blocked. Allow them in your browser settings to receive replies.'
-          : enabled ? 'Notifications are on for this browser.' : 'Notifications are off for this browser.';
+          : enabled ? 'This browser is registered for notifications on this account.'
+            : 'This browser is not registered. Enable notifications here, even if your browser already allows them.';
       }
 
       auth.onAuthStateChanged(session, async current => {
@@ -376,7 +377,7 @@
           if (session.currentUser !== current) return;
           vapidKey = config.data()?.vapidKey;
           const fid = registeredId(current.uid);
-          enabled = !!fid && (await store.getDoc(device(current.uid, fid))).exists();
+          enabled = !!fid && (await store.getDocFromServer(device(current.uid, fid))).exists();
           if (session.currentUser !== current) return;
           if (!enabled && !/^[A-Za-z0-9_-]{87}$/.test(vapidKey)) {
             status.textContent = 'Browser notifications are not configured yet.';
@@ -384,7 +385,7 @@
           }
           showState();
         } catch {
-          status.textContent = 'Unable to check notifications. Reload to try again.';
+          status.textContent = 'Could not verify this device in Firestore. Check your connection and reload.';
         }
       });
 
