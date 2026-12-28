@@ -315,12 +315,22 @@ window.wolnoDrawing = (() => {
     }
     send.disabled = true;
     status.textContent = 'Sending…';
+    const waiting = setTimeout(() => {
+      status.textContent = 'Still waiting for Firestore. Keep this page open and check your connection.';
+    }, 8000);
     try {
       await window.wolnoVisitors.sendDrawing(pixels.slice());
       status.textContent = 'Drawing sent! Thanks!';
-    } catch {
-      status.textContent = 'Could not send your drawing. Please try again.';
+    } catch (error) {
+      if (error.code === 'permission-denied') {
+        status.textContent = 'Firestore rejected this drawing. Check your account or try again later.';
+      } else if (error.message === 'profile-unavailable') {
+        status.textContent = 'Your profile is unavailable. Try again or send anonymously.';
+      } else {
+        status.textContent = 'Could not send your drawing. Check your connection and try again.';
+      }
     } finally {
+      clearTimeout(waiting);
       send.disabled = false;
     }
   };

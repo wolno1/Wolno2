@@ -1,4 +1,14 @@
 /* global firebase, importScripts */
+// Handle foreground notifications created by the page. FCM handles background clicks.
+self.addEventListener('notificationclick', event => {
+  const link = event.notification.data?.wolnoLink;
+  if (!link) return;
+  const url = new URL(link, self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(url.href));
+});
+
 importScripts(
   'https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/13.5.1/firebase-messaging-compat.js'

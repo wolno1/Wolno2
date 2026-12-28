@@ -157,6 +157,19 @@ service cloud.firestore {
       allow delete: if siteOwner();
     }
 
+    function validDrawing(data) {
+      return data.keys().hasOnly(['dibujo', 'fecha', 'nombre'])
+        && data.dibujo is bytes && data.dibujo.size() in [18432, 19200]
+        && (!('nombre' in data) || (request.auth != null
+            && data.nombre == get(/databases/$(database)/documents/perfiles/$(request.auth.uid)).data.nombreUsuario));
+    }
+
+    function sameDrawing(source) {
+      let data = request.resource.data;
+      return data.dibujo == source.dibujo && data.fecha == source.fecha
+        && data.get('nombre', '') == source.get('nombre', '');
+    }
+
     match /buzon/{entry} {
       allow read, delete: if siteOwner();
       allow create: if request.resource.data.fecha == request.time
@@ -165,23 +178,19 @@ service cloud.firestore {
              && visitorMessage(request.resource.data)
              && (signedMessage(request.resource.data)
                  || (request.resource.data.uid == '' && request.resource.data.nombre == '')))
-            || (request.resource.data.keys().hasOnly(['dibujo', 'fecha'])
-                && request.resource.data.dibujo is bytes
-                && request.resource.data.dibujo.size() in [18432, 19200]));
+            || validDrawing(request.resource.data));
       allow create: if siteOwner()
-        && request.resource.data.keys().hasOnly(['dibujo', 'fecha'])
-        && request.resource.data.dibujo == get(/databases/$(database)/documents/dibujos/$(entry)).data.dibujo
-        && request.resource.data.fecha == get(/databases/$(database)/documents/dibujos/$(entry)).data.fecha
+        && request.resource.data.keys().hasOnly(['dibujo', 'fecha', 'nombre'])
+        && sameDrawing(get(/databases/$(database)/documents/dibujos/$(entry)).data)
         && !existsAfter(/databases/$(database)/documents/dibujos/$(entry));
     }
 
     match /dibujos/{entry} {
       allow read: if true;
       allow create: if siteOwner()
-        && request.resource.data.keys().hasOnly(['dibujo', 'fecha', 'publicado'])
+        && request.resource.data.keys().hasOnly(['dibujo', 'fecha', 'publicado', 'nombre'])
         && request.resource.data.publicado == request.time
-        && request.resource.data.dibujo == get(/databases/$(database)/documents/buzon/$(entry)).data.dibujo
-        && request.resource.data.fecha == get(/databases/$(database)/documents/buzon/$(entry)).data.fecha
+        && sameDrawing(get(/databases/$(database)/documents/buzon/$(entry)).data)
         && !existsAfter(/databases/$(database)/documents/buzon/$(entry));
       allow delete: if siteOwner();
     }

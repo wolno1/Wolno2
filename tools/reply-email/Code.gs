@@ -117,6 +117,31 @@ function activarPush() {
   activate_(PUSH_CURSOR);
 }
 
+// A real delivery test for the webmaster only. Does not advance the reply cursor.
+function probarPushReal() {
+  probarPush();
+  const rows = request_(DOCUMENTS + ':runQuery', {
+    structuredQuery: {
+      from: [{ collectionId: 'user' }],
+      where: { fieldFilter: {
+        field: { fieldPath: 'foto' }, op: 'EQUAL', value: { stringValue: 'Portraits/Aws.jpg' }
+      } },
+      limit: 2
+    }
+  });
+  const owners = rows.filter(row => row.document);
+  if (owners.length !== 1) throw new Error('Expected a single webmaster account.');
+  const recipient = owners[0].document.name.split('/').pop();
+  const result = sendDevices_(recipient, 'Test notification from wolno.art',
+    'https://wolno.art/pages/auth/profile', 'wolno-test');
+  if (!result.devices) throw new Error('No registered devices. Enable browser notifications in My Profile.');
+  if (!result.sent) throw new Error('No active registrations. Disable and enable notifications again in My Profile.');
+  console.log('FCM accepted the test for ' + result.sent + ' of ' + result.devices + ' devices.');
+  if (!PropertiesService.getScriptProperties().getProperty(PUSH_CURSOR)) {
+    console.warn('Automatic reply notifications are off. Run activarPush.');
+  }
+}
+
 function activate_(cursorKey) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -192,34 +217,46 @@ function sendPush_(doc) {
   const details = replyDetails_(doc);
   if (!details) return 0;
   const { recipient, author, link } = details;
+  return sendDevices_(recipient, author + ' replied to your comment', link,
+    doc.name.split('/').pop(), doc.fields.fecha.timestampValue).sent;
+}
+
+function sendDevices_(recipient, body, link, tag, replyTime) {
   const url = DOCUMENTS + '/user/' + encodeURIComponent(recipient) + '/dispositivos';
   let nextPage;
   let sent = 0;
+  let devices = 0;
   do {
     const page = request_(url + (nextPage ? '?pageToken=' + encodeURIComponent(nextPage) : ''));
     for (const device of page.documents || []) {
-      if (device.fields.activado.timestampValue > doc.fields.fecha.timestampValue) continue;
+      if (replyTime && Date.parse(device.fields.activado.timestampValue) > Date.parse(replyTime)) continue;
+      devices++;
       const fid = device.name.split('/').pop();
       const response = request_(MESSAGING, {
         message: {
           fid,
-          notification: { title: 'wolno.art', body: author + ' replied to your comment' },
+          notification: { title: 'wolno.art', body },
+          data: { link, tag },
           webpush: {
-            notification: { icon: 'https://wolno.art/assets/images/site/icon.jpg', tag: doc.name.split('/').pop() },
+            notification: { icon: 'https://wolno.art/assets/images/site/icon.jpg', tag },
             fcm_options: { link }
           }
         }
       }, true);
       if (response) sent++;
+      else console.warn('FCM returned 404 for a device. Re-enable notifications on that device.');
     }
     nextPage = page.nextPageToken;
   } while (nextPage);
-  return sent;
+  return { sent, devices };
 }
 
 function processReplies_(properties, cursorKey) {
     const cursor = properties.getProperty(cursorKey);
-    if (!cursor) return;
+    if (!cursor) {
+      if (cursorKey === PUSH_CURSOR) console.warn('Push is not active. Run activarPush.');
+      return;
+    }
     const results = request_(DOCUMENTS + ':runQuery', {
       structuredQuery: {
         from: [{ collectionId: 'comentario' }],

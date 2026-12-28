@@ -60,7 +60,7 @@ window.wolnoVisitors = (() => {
       const header = document.createElement('header');
       const author = document.createElement('strong');
       author.textContent = data.nombre || 'Anonymous';
-      author.className = data.uid ? 'signed-name' : 'guest-author';
+      author.className = data.uid || (data.dibujo && data.nombre) ? 'signed-name' : 'guest-author';
       const date = document.createElement('time');
       const timestamp = gallery ? data.publicado : data.fecha;
       date.textContent = timestamp?.toDate().toLocaleString('en', preview ? { dateStyle: 'medium' } : {}) || 'Sending…';
@@ -80,6 +80,7 @@ window.wolnoVisitors = (() => {
             move.disabled = true;
             const target = store.doc(db, gallery ? 'buzon' : 'dibujos', doc.id);
             const artwork = { dibujo: data.dibujo, fecha: data.fecha };
+            if (data.nombre) artwork.nombre = data.nombre;
             if (!gallery) artwork.publicado = store.serverTimestamp();
             const batch = store.writeBatch(db);
             batch.set(target, artwork);
@@ -155,7 +156,8 @@ window.wolnoVisitors = (() => {
         label.textContent = profile?.nombreUsuario || 'Loading your profile…';
         submit.disabled = sending || (!!current && !profile);
       } else {
-        form.querySelector('.visitor-identity').hidden = !profile;
+        form.querySelector('.visitor-identity').hidden = !current;
+        submit.textContent = current ? 'Send' : 'Send anonymously';
         submit.disabled = sending;
       }
     }
@@ -163,7 +165,7 @@ window.wolnoVisitors = (() => {
     auth.onAuthStateChanged(session, current => {
       stopProfile?.();
       profile = null;
-      if (!guestbook) form.elements.signed.checked = false;
+      if (!guestbook) form.elements.anonymous.checked = true;
       status.textContent = '';
       updateIdentity(current);
       if (!current) return;
@@ -178,7 +180,11 @@ window.wolnoVisitors = (() => {
       event.preventDefault();
       if (sending || submit.disabled) return;
       const current = session.currentUser;
-      const signed = !!current && (guestbook || form.elements.signed.checked);
+      const signed = !!current && (guestbook || !form.elements.anonymous.checked);
+      if (signed && !profile?.nombreUsuario) {
+        status.textContent = 'Your profile is unavailable. Try again or send anonymously.';
+        return;
+      }
       const nombre = signed ? profile?.nombreUsuario : guestbook ? form.elements.name.value.trim() : '';
       const mensaje = form.elements.message.value.trim();
       if (!mensaje || (guestbook && !nombre)) {
@@ -209,10 +215,26 @@ window.wolnoVisitors = (() => {
       setupForm(form, auth, session, store, db);
     }
     if (drawing) {
-      sendDrawing = pixels => store.addDoc(store.collection(db, 'buzon'), {
-        dibujo: store.Bytes.fromUint8Array(pixels), fecha: store.serverTimestamp()
+      const anonymous = drawing.parentElement.querySelector('[name="anonymous"]');
+      auth.onAuthStateChanged(session, current => {
+        anonymous.checked = true;
+        anonymous.closest('label').hidden = !current;
+        drawing.textContent = current ? 'Send' : 'Send anonymously';
+        drawing.disabled = false;
       });
-      auth.onAuthStateChanged(session, () => { drawing.disabled = false; });
+      sendDrawing = async pixels => {
+        const current = session.currentUser;
+        const entry = { dibujo: store.Bytes.fromUint8Array(pixels), fecha: store.serverTimestamp() };
+        if (current && !anonymous.checked) {
+          const profile = await store.getDoc(store.doc(db, 'perfiles', current.uid));
+          if (session.currentUser !== current || !profile.data()?.nombreUsuario) {
+            throw new Error('profile-unavailable');
+          }
+          entry.nombre = profile.data().nombreUsuario;
+        }
+        await store.addDoc(store.collection(db, 'buzon'), entry);
+        anonymous.checked = true;
+      };
     }
     if (!history) return;
     let stopHistory;

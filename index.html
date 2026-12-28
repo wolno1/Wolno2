@@ -200,10 +200,10 @@
               <textarea name="message" maxlength="2000" rows="5" required></textarea>
             </label>
             <label class="visitor-identity" hidden>
-              <input type="checkbox" name="signed"> Include my username
+              <input type="checkbox" name="anonymous" checked> Anonymous
             </label>
             <p>Only Wolno can read this. Messages are anonymous by default.</p>
-            <button type="submit" class="cta" disabled>Send message</button>
+            <button type="submit" class="cta" disabled>Send</button>
             <p role="status"></p>
           </form>
         </section>
@@ -242,6 +242,9 @@
               <div class="drawing-buttons">
                 <button class="aero-button" data-expand>Enlarge</button>
                 <button class="aero-button" data-save>Save PNG</button>
+                <label class="visitor-identity" hidden>
+                  <input type="checkbox" name="anonymous" checked> Anonymous
+                </label>
                 <button class="cta" data-send disabled>Send anonymously</button>
               </div>
               <p role="status"></p>

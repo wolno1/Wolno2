@@ -178,6 +178,7 @@
     }
 
     const devices = deviceNotifications(firebase, auth, session, store, db);
+    devices.listen();
     setupNavigation(auth, session, store, db, profile, devices);
     if (account) {
       if (account.dataset.account === 'profile') {
@@ -251,12 +252,40 @@
       }
     }
 
+    let stopMessages;
+
+    async function listen(current) {
+      stopMessages?.();
+      if (!current || !registeredId(current.uid) || window.Notification?.permission !== 'granted') return;
+      try {
+        const api = await loadMessaging();
+        if (!(await api.isSupported()) || session.currentUser !== current) return;
+        const messaging = api.getMessaging(firebase);
+        stopMessages = api.onMessage(messaging, async payload => {
+          if (session.currentUser !== current || !registeredId(current.uid) || !payload.notification) return;
+          const { title, body } = payload.notification;
+          const link = payload.data?.link || payload.fcmOptions?.link || root.href;
+          const tag = payload.data?.tag || payload.messageId;
+          const workers = await navigator.serviceWorker.getRegistrations();
+          const worker = workers.find(item => item.active?.scriptURL === new URL('firebase-messaging-sw.js', root).href);
+          if (!worker || session.currentUser !== current) return;
+          await worker.showNotification(title, {
+            body, tag, icon: new URL('assets/images/site/icon.jpg', root).href,
+            data: { wolnoLink: link }
+          });
+        });
+      } catch {
+        console.warn('Could not start foreground notifications.');
+      }
+    }
+
     async function disable(current) {
       if (!current) return;
       const fid = registeredId(current.uid);
       if (!fid) return;
       await store.deleteDoc(device(current.uid, fid));
       localStorage.removeItem(key(current.uid));
+      stopMessages?.();
       // The server no longer targets this device, even if an expired registration cannot be removed.
       try {
         const api = await loadMessaging();
@@ -296,6 +325,7 @@
       batch.set(device(current.uid, fid), { activado: store.serverTimestamp() });
       await batch.commit();
       localStorage.setItem(key(current.uid), fid);
+      listen(current);
       return true;
     }
 
@@ -378,7 +408,7 @@
       });
     }
 
-    return { setup, disable };
+    return { setup, disable, listen: () => auth.onAuthStateChanged(session, listen) };
   }
 
   function setupEmailSettings(auth, session, store, preferences) {
