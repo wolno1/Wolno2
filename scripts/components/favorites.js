@@ -15,6 +15,8 @@ window.artFavorites = (() => {
   let messageKey = '';
   let messageTimer;
   let onGalleryChange;
+  let connected;
+  const connection = new Promise(resolve => { connected = resolve; });
   const discussion = document.querySelector('.artwork-page') ? null : document.createElement('section');
   if (discussion) {
     discussion.className = 'window discussion artwork-discussion';
@@ -24,6 +26,7 @@ window.artFavorites = (() => {
   let commentsButton;
 
   function keyFor(source) {
+    if (drawingId(source)) return source;
     const url = new URL(source, document.baseURI);
     if (url.origin !== images.origin || !url.pathname.startsWith(images.pathname)) return '';
     const path = decodeURIComponent(url.pathname.slice(images.pathname.length));
@@ -31,7 +34,36 @@ window.artFavorites = (() => {
     return encodeURIComponent(path);
   }
 
+  function drawingId(key) {
+    return /^drawing%2F([a-zA-Z0-9]{20})$/.exec(key)?.[1];
+  }
+
+  function watchDrawing(key, render) {
+    const id = drawingId(key);
+    let stopped = false;
+    let unsubscribe;
+    connection.then(async () => {
+      if (!window.wolnoDrawing) await import(new URL('scripts/pages/drawing.js', root));
+      if (stopped) return;
+      unsubscribe = store.onSnapshot(store.doc(db, 'dibujos', id), snapshot => {
+        const data = snapshot.data();
+        if (!data?.dibujo) return render(null);
+        const canvas = document.createElement('canvas');
+        window.wolnoDrawing.paint(canvas, data.dibujo.toUint8Array());
+        render({
+          url: canvas.toDataURL('image/png'),
+          title: data.nombre ? 'Drawing by ' + data.nombre : 'Anonymous drawing'
+        });
+      }, () => render(null));
+    }).catch(() => { if (!stopped) render(null); });
+    return () => {
+      stopped = true;
+      unsubscribe?.();
+    };
+  }
+
   function sourceFor(key) {
+    if (drawingId(key)) return null;
     let path;
     try {
       path = decodeURIComponent(key);
@@ -71,7 +103,7 @@ window.artFavorites = (() => {
     paint(button);
   }
 
-  function show(button, source) {
+  function bind(button, source) {
     if (!button.nextElementSibling?.classList.contains('favorite-status')) {
       const status = document.createElement('span');
       status.className = 'favorite-status';
@@ -82,11 +114,16 @@ window.artFavorites = (() => {
     mark(button, source);
     const key = button.dataset.favorite;
     button.hidden = !key;
+    if (key) button.onclick = () => toggle(key);
+    return key;
+  }
+
+  function show(button, source) {
+    const key = bind(button, source);
     if (!key) {
       close();
       return;
     }
-    button.onclick = () => toggle(key);
     const viewer = button.closest('dialog, .portfolio-lightbox, .notebook-lightbox');
     if (viewer) {
       if (!commentsButton) {
@@ -144,7 +181,9 @@ window.artFavorites = (() => {
 
   async function toggle(key) {
     if (!uid) {
-      location.assign(new URL('pages/auth/login', root));
+      const login = new URL('pages/auth/login', root);
+      if (drawingId(key)) login.searchParams.set('from', '/pages/artwork?work=' + encodeURIComponent(key));
+      location.assign(login);
       return;
     }
     if (pending.has(key)) return;
@@ -196,6 +235,7 @@ window.artFavorites = (() => {
     session = currentSession;
     store = firestore;
     db = database;
+    connected();
     watchCount();
     auth.onAuthStateChanged(session, user => {
       stopGallery?.();
@@ -232,5 +272,5 @@ window.artFavorites = (() => {
     render(saved, uid, ready, failed);
   }
 
-  return { keyFor, sourceFor, mark, show, close, connect, gallery, discussion };
+  return { keyFor, sourceFor, drawingId, watchDrawing, mark, bind, show, close, connect, gallery, discussion, setCommentsOpen };
 })();

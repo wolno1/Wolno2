@@ -15,6 +15,26 @@
     artFavorites.close();
   }
 
+  function show(src, title) {
+    document.getElementById('artwork-status').hidden = true;
+    image.alt = title;
+    image.onerror = unavailable;
+    image.src = src;
+    figure.querySelector('figcaption p').textContent = title;
+    figure.hidden = false;
+    artFavorites.show(figure.querySelector('.favorite-toggle'), key);
+    discussion.dataset.comments = 'art:' + key;
+    discussion.hidden = false;
+  }
+
+  if (artFavorites.drawingId(key)) {
+    figure.dataset.drawing = artFavorites.drawingId(key);
+    artFavorites.watchDrawing(key, drawing => {
+      if (drawing) show(drawing.url, drawing.title);
+      else unavailable();
+    });
+    return;
+  }
   if (!url) {
     unavailable();
     return;
@@ -24,12 +44,5 @@
     artFavorites.keyFor('../assets/images/notebook/' + item.image) === key
   );
   const title = work?.alt || (entry ? 'Art by ' + entry.artist : 'Artwork');
-  image.alt = title;
-  image.onerror = unavailable;
-  image.src = url;
-  figure.querySelector('figcaption p').textContent = title;
-  figure.hidden = false;
-  artFavorites.show(figure.querySelector('.favorite-toggle'), url);
-  discussion.dataset.comments = 'art:' + key;
-  discussion.hidden = false;
+  show(url, title);
 })();

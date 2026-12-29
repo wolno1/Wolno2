@@ -9,6 +9,9 @@
   <link rel="stylesheet" href="../styles/components/navigation.css">
   <link rel="stylesheet" href="../styles/components/footer.css">
   <link rel="stylesheet" href="../styles/components/visitors.css">
+  <link rel="stylesheet" href="../styles/components/community.css">
+  <link rel="stylesheet" href="../styles/components/lightbox.css">
+  <link rel="stylesheet" href="../styles/components/favorites.css">
 </head>
 <body>
   <div data-component="navigation"></div>
@@ -25,12 +28,21 @@
       </div>
     </section>
   </main>
+  <dialog class="wiki-lightbox drawing-viewer" aria-label="Visitor drawing">
+    <button type="button" class="aero-button lightbox-close" aria-label="Close">×</button>
+    <figure class="lightbox-figure">
+      <img alt="">
+      <button class="aero-button favorite-toggle" type="button"></button>
+      <figcaption class="lightbox-caption"></figcaption>
+    </figure>
+  </dialog>
   <div data-component="footer"></div>
   <script src="../scripts/components/navigation.js" defer></script>
   <script src="../scripts/components/external-links.js" defer></script>
   <script src="../scripts/components/cursor.js" defer></script>
   <script src="../scripts/components/footer.js" defer></script>
-  <script src="../scripts/components/visitors.js?v=png" defer></script>
+  <script src="../scripts/components/favorites.js?v=drawings" defer></script>
+  <script src="../scripts/components/visitors.js?v=drawings" defer></script>
   <script src="../scripts/pages/drawing.js?v=png" defer></script>
   <script src="../scripts/components/community.js" defer></script>
 </body>

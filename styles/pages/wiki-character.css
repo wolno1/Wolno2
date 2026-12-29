@@ -105,6 +105,7 @@
 .gallery-caption:not(:empty) { margin-top: 6px; text-align: center; }
 .gallery-item-button { display: block; width: 100%; border: 0; padding: 0; background: transparent; }
 .gallery-item-button:hover .wiki-slot { border-color: var(--pink); }
+.gallery-item .wiki-slot img[data-drawing] { object-fit: contain; image-rendering: pixelated; }
 @media (max-width: 960px) {
   .wiki-infobox { position: static; }
   .relationship-list { grid-template-columns: 1fr; }

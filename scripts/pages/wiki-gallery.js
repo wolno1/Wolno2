@@ -22,11 +22,22 @@
   const caption = viewer.querySelector('figcaption');
   let current = 0;
 
+  function source(image) {
+    return image.dataset.drawing ? 'drawing%2F' + image.dataset.drawing : image.dataset.full || image.src;
+  }
+
   function show(index) {
+    const available = images.filter(item => !item.closest('figure').hidden);
+    if (!available.length) return;
+    viewer.querySelectorAll('.lightbox-nav').forEach(nav => { nav.hidden = available.length === 1; });
+    const direction = index < current ? -1 : 1;
     current = (index + images.length) % images.length;
+    while (images[current].closest('figure').hidden) {
+      current = (current + direction + images.length) % images.length;
+    }
     const image = images[current];
     fullImage.src = image.dataset.full || image.src;
-    artFavorites.show(viewer.querySelector('.favorite-toggle'), fullImage.src);
+    artFavorites.show(viewer.querySelector('.favorite-toggle'), source(image));
     fullImage.alt = image.alt;
     const credit = image.closest('figure').querySelector('figcaption');
     caption.replaceChildren(...Array.from(credit.childNodes, node => node.cloneNode(true)));
@@ -38,11 +49,30 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'gallery-item-button';
-    artFavorites.mark(button, image.dataset.full || image.src);
+    artFavorites.mark(button, source(image));
+    if (image.dataset.drawing) {
+      const figure = image.closest('figure');
+      figure.hidden = true;
+      if (artFavorites.drawingId(source(image))) {
+        artFavorites.watchDrawing(source(image), drawing => {
+          figure.hidden = !drawing;
+          if (!drawing) {
+            image.removeAttribute('src');
+            if (viewer.open && current === index) viewer.close();
+            return;
+          }
+          image.src = drawing.url;
+          image.alt = drawing.title;
+          button.setAttribute('aria-label', 'View ' + drawing.title);
+          figure.querySelector('figcaption').textContent = drawing.title;
+        });
+      }
+    }
     button.setAttribute('aria-label', 'View ' + (image.alt || slot.dataset.label));
     slot.replaceWith(button);
     button.append(slot);
     button.addEventListener('click', () => {
+      if (button.closest('figure').hidden) return;
       show(index);
       viewer.showModal();
     });
@@ -52,7 +82,6 @@
   viewer.addEventListener('close', () => artFavorites.close());
   viewer.querySelector('.lightbox-prev').addEventListener('click', () => show(current - 1));
   viewer.querySelector('.lightbox-next').addEventListener('click', () => show(current + 1));
-  viewer.querySelectorAll('.lightbox-nav').forEach(button => { button.hidden = images.length === 1; });
   viewer.addEventListener('keydown', event => {
     if (event.target.closest('textarea, input, select')) return;
     if (event.key === 'ArrowLeft') show(current - 1);

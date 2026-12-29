@@ -6,6 +6,14 @@ window.wolnoVisitors = (() => {
   const preview = !!document.querySelector('.guestbook-preview');
   const moderation = document.querySelector('.moderation');
   const drawing = document.querySelector('[data-send]');
+  const viewer = document.querySelector('.drawing-viewer');
+  if (viewer) {
+    viewer.querySelector('.lightbox-close').onclick = () => viewer.close();
+    viewer.addEventListener('click', event => {
+      if (event.target === viewer) viewer.close();
+    });
+    viewer.addEventListener('close', () => artFavorites.close());
+  }
   let sendDrawing;
 
   async function setupFilter(store, db) {
@@ -76,6 +84,43 @@ window.wolnoVisitors = (() => {
         download.textContent = 'Download PNG';
         download.onclick = () => window.wolnoDrawing.savePNG(canvas, `wolno-art-${doc.id}.png`);
         card.append(download);
+        if (gallery) {
+          card.id = 'drawing-' + doc.id;
+          const key = 'drawing%2F' + doc.id;
+          const heart = document.createElement('button');
+          heart.type = 'button';
+          heart.className = 'aero-button favorite-toggle';
+          const comments = document.createElement('button');
+          comments.type = 'button';
+          comments.className = 'aero-button';
+          comments.textContent = 'Comments';
+          comments.onclick = () => {
+            const image = viewer.querySelector('img');
+            image.src = canvas.toDataURL('image/png');
+            image.alt = author.textContent;
+            viewer.querySelector('figcaption').textContent = author.textContent;
+            artFavorites.show(viewer.querySelector('.favorite-toggle'), key);
+            viewer.showModal();
+            artFavorites.setCommentsOpen(true);
+          };
+          card.append(comments, heart);
+          artFavorites.bind(heart, key);
+          if (admin) {
+            const copy = document.createElement('button');
+            copy.type = 'button';
+            copy.className = 'aero-button';
+            copy.textContent = 'Copy ID';
+            copy.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(doc.id);
+                copy.textContent = 'Copied!';
+              } catch {
+                notice.textContent = 'Drawing ID: ' + doc.id;
+              }
+            };
+            card.append(copy);
+          }
+        }
         if (admin) {
           const move = document.createElement('button');
           move.type = 'button';
@@ -129,7 +174,14 @@ window.wolnoVisitors = (() => {
       const query = store.query(store.collection(db, collection),
         store.orderBy(gallery ? 'publicado' : 'fecha', 'desc'), store.limit(limit + (older ? 1 : 0)));
       stop = store.onSnapshot(query, snapshot => {
+        if (viewer?.open) {
+          const key = viewer.querySelector('.favorite-toggle').dataset.favorite;
+          if (!snapshot.docs.some(doc => doc.id === artFavorites.drawingId(key))) viewer.close();
+        }
         entries.replaceChildren(...snapshot.docs.slice(0, limit).map(render));
+        if (gallery && location.hash.startsWith('#drawing-')) {
+          document.getElementById(location.hash.slice(1))?.scrollIntoView();
+        }
         notice.textContent = snapshot.empty ? 'No entries yet.' : '';
         if (older) older.hidden = snapshot.docs.length <= limit;
       }, () => {

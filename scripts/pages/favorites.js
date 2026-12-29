@@ -11,6 +11,7 @@
   const toggle = viewer.querySelector('.favorite-toggle');
   const local = location.protocol === 'file:';
   const catalog = new Map();
+  const drawingListeners = [];
 
   for (const work of galleryData.portfolioItems()) {
     const description = document.createElement('template');
@@ -43,7 +44,7 @@
       source.href = work.page + (local ? '.html' : '') + work.query;
       source.textContent = 'View in ' + work.label + ' »';
     }
-    artFavorites.show(toggle, url);
+    artFavorites.show(toggle, work.key || url);
     viewer.showModal();
   }
 
@@ -54,6 +55,7 @@
   viewer.addEventListener('close', artFavorites.close);
 
   artFavorites.gallery((saved, uid, ready, failed) => {
+    for (const stop of drawingListeners.splice(0)) stop();
     grid.replaceChildren();
     login.hidden = !ready || !!uid;
     if (viewer.open && !saved.has(toggle.dataset.favorite)) viewer.close();
@@ -71,6 +73,45 @@
     }
     const entries = [...saved].sort((a, b) => (b[1].fecha?.toMillis() || 0) - (a[1].fecha?.toMillis() || 0));
     for (const [key, favorite] of entries) {
+      const id = artFavorites.drawingId(key);
+      if (id) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'favorite-card';
+        card.dataset.drawing = id;
+        card.disabled = true;
+        card.textContent = 'Loading drawing…';
+        const container = document.createElement('div');
+        container.append(card);
+        grid.append(container);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'aero-button favorite-toggle';
+        container.append(remove);
+        artFavorites.bind(remove, key);
+        remove.hidden = true;
+        drawingListeners.push(artFavorites.watchDrawing(key, drawing => {
+          if (!drawing) {
+            if (viewer.open && toggle.dataset.favorite === key) viewer.close();
+            card.disabled = true;
+            card.textContent = 'Drawing unavailable';
+            remove.hidden = false;
+            return;
+          }
+          const preview = document.createElement('img');
+          preview.src = drawing.url;
+          preview.alt = '';
+          const title = document.createElement('span');
+          title.textContent = drawing.title;
+          card.replaceChildren(preview, title);
+          remove.hidden = true;
+          card.disabled = false;
+          card.onclick = () => open(drawing.url, {
+            key, title: drawing.title, page: 'drawings', label: 'Visitor Drawings', query: '#drawing-' + id
+          });
+        }));
+        continue;
+      }
       const url = artFavorites.sourceFor(key);
       if (!url) continue;
       const wiki = favorite.wiki;
@@ -100,6 +141,6 @@
     }
     status.textContent = grid.childElementCount
       ? grid.childElementCount + (grid.childElementCount === 1 ? ' favorite' : ' favorites')
-      : 'Save artwork with the heart in Portfolio, The Notebook or a character wiki.';
+      : 'Save artwork with the heart in Portfolio, The Notebook, Visitor Drawings or a character wiki.';
   });
 })();

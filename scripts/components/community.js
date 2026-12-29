@@ -1172,7 +1172,7 @@
     panel.innerHTML = `
       <h2 class="window-head" tabindex="-1">Comments</h2>
       <div class="window-body">
-        ${panel === artworkDiscussion || panel.dataset.comments.startsWith('art:') ? '<p class="artwork-privacy">Comments on this artwork are public.</p>' : ''}
+        ${panel === artworkDiscussion || panel.closest('.artwork-page') ? '<p class="artwork-privacy">Comments on this artwork are public.</p>' : ''}
         <p role="status">Connecting…</p>
         <div class="comment-list"></div>
         <p class="guest" hidden></p>

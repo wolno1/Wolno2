@@ -81,9 +81,14 @@ service cloud.firestore {
       return /databases/$(database)/documents/conteosFavoritos/$(work);
     }
 
+    function drawingKey(work) {
+      return work.matches('drawing%2F[a-zA-Z0-9]{20}');
+    }
+
     function validWork(work) {
       return work.size() <= 512
-        && work.matches('(portfolio|notebook|wiki%2Fgallery)%2F[^/]+[.](png|jpg|jpeg|jfif|gif|webp|avif)');
+        && (work.matches('(portfolio|notebook|wiki%2Fgallery)%2F[^/]+[.](png|jpg|jpeg|jfif|gif|webp|avif)')
+            || (drawingKey(work) && exists(/databases/$(database)/documents/dibujos/$(work.split('%2F')[1]))));
     }
 
     function previousCount(work) {
@@ -103,10 +108,10 @@ service cloud.firestore {
 
     match /conteosFavoritos/{work} {
       allow get: if true;
-      allow create, update: if request.auth != null && validWork(work)
+      allow create, update: if request.auth != null
         && request.resource.data.keys().hasOnly(['total'])
         && request.resource.data.total is int && request.resource.data.total >= 0
-        && ((!exists(favoritePath(request.auth.uid, work))
+        && ((validWork(work) && !exists(favoritePath(request.auth.uid, work))
              && existsAfter(favoritePath(request.auth.uid, work))
              && request.resource.data.total == previousCount(work) + 1)
             || (exists(favoritePath(request.auth.uid, work))
@@ -173,6 +178,7 @@ service cloud.firestore {
     match /buzon/{entry} {
       allow read, delete: if siteOwner();
       allow create: if request.resource.data.fecha == request.time
+        && !exists(/databases/$(database)/documents/dibujos/$(entry))
         && (request.auth == null || active(request.auth.uid))
         && ((request.resource.data.keys().hasOnly(['mensaje', 'fecha', 'uid', 'nombre'])
              && visitorMessage(request.resource.data)
@@ -240,6 +246,7 @@ service cloud.firestore {
              && get(/databases/$(database)/documents/comentario/$(request.resource.data.respuesta)).data.seccionId
                 == request.resource.data.seccionId));
       allow update: if active(resource.data.userId)
+        && (!resource.data.seccionId.matches('art:drawing%2F.*') || validSection(resource.data.seccionId))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comentario', 'editado'])
         && request.resource.data.editado == request.time
         && validText(request.resource.data.comentario)

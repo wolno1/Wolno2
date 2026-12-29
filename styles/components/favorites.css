@@ -67,6 +67,13 @@
   padding-bottom: 8px;
 }
 .favorite-card img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.favorite-card[data-drawing] { width: 100%; }
+.favorite-card[data-drawing] img { object-fit: contain; }
+.drawing-viewer img, .favorite-card[data-drawing] img, .artwork-page-image[data-drawing] img {
+  image-rendering: pixelated;
+}
+.drawing-viewer img, .artwork-page-image[data-drawing] img { width: min(100%, 768px); }
+.drawing-viewer .lightbox-figure { width: min(100%, 768px); }
 .favorite-card span { display: block; padding: 8px 8px 0; }
 .favorite-card:hover { border-color: var(--pink); }
 .favorite-source { display: inline-block; margin-top: 5px; }
