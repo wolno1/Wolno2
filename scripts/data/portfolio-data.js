@@ -4,6 +4,13 @@
 window.portfolioItems = 
 [
     {
+        "file": "2026/2026-12-30.png",
+        "date": "2026-12-30",
+        "descriptionHtml": "PaRappa in the Dropout Bear outfit, last art of 2026",
+        "alt": "PaRappa in the Dropout Bear outfit, last art of 2026",
+        "tags": ["Best works", "Digital Art", "Fanart"]
+    },
+    {
         "file": "2026/2026-12-24.png",
         "date": "2026-12-24",
         "descriptionHtml": "X-mas Inu, Character Of The Week 20",
