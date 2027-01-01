@@ -76,7 +76,7 @@ window.wolnoDrawing = (() => {
   const redo = [];
   let beforeStroke;
   const swatches = editor.querySelector('.drawing-palette');
-  const moreColors = editor.querySelector('[data-more-colors]');
+  const quickColors = editor.querySelector('.drawing-quick-colors');
   const size = editor.querySelector('input[type="range"]');
   const shape = editor.querySelector('select');
   const tools = editor.querySelectorAll('[data-tool]');
@@ -125,14 +125,14 @@ window.wolnoDrawing = (() => {
 
   function selectColor(index) {
     color = index;
-    for (const swatch of swatches.querySelectorAll('button')) {
+    quickColors.style.setProperty('--active-color', palette[index]);
+    for (const swatch of editor.querySelectorAll('[data-color]')) {
       swatch.setAttribute('aria-pressed', String(Number(swatch.dataset.color) === color));
     }
     if (tool !== 'fill') selectTool('brush');
   }
 
-  function addGroup(indices) {
-    const group = document.createElement('div');
+  function addGroup(indices, group = document.createElement('div')) {
     for (const index of indices) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -143,10 +143,10 @@ window.wolnoDrawing = (() => {
       button.onclick = () => selectColor(index);
       group.append(button);
     }
-    swatches.append(group);
+    if (group !== quickColors) swatches.append(group);
   }
 
-  addGroup([1, palette.length - 1]);
+  addGroup([1, palette.length - 1], quickColors);
   // The third ramp ends with a duplicate black in the Aseprite file.
   for (let start = 2; start < palette.length - 1;) {
     const count = start === 12 ? 4 : 5;
@@ -154,11 +154,6 @@ window.wolnoDrawing = (() => {
     start += count;
   }
   selectColor(color);
-  moreColors.onclick = () => {
-    const expanded = moreColors.getAttribute('aria-expanded') === 'false';
-    moreColors.setAttribute('aria-expanded', String(expanded));
-    moreColors.textContent = expanded ? 'Fewer colors' : 'More colors';
-  };
   for (const button of tools) button.onclick = () => selectTool(button.dataset.tool);
   size.oninput = () => { editor.querySelector('output').value = size.value; };
 
@@ -295,18 +290,12 @@ window.wolnoDrawing = (() => {
   canvas.onlostpointercapture = finishStroke;
 
   expand.onclick = () => {
-    if (dialog.open) {
-      dialog.close();
-      return;
-    }
     dialog.append(editor);
-    expand.textContent = 'Shrink';
     dialog.showModal();
   };
   dialog.querySelector('.drawing-close').onclick = () => dialog.close();
   dialog.onclose = () => {
     parent.append(editor);
-    expand.textContent = 'Enlarge';
     expand.focus();
   };
   editor.querySelector('[data-save]').onclick = () => savePNG(canvas);

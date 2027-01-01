@@ -16,21 +16,21 @@
 <link rel="stylesheet" href="styles/components/paysites.css">
 <link rel="stylesheet" href="styles/components/community.css">
 <link rel="stylesheet" href="styles/components/favorites.css">
-<link rel="stylesheet" href="styles/pages/home.css">
-<link rel="stylesheet" href="styles/components/visitors.css">
+<link rel="stylesheet" href="styles/pages/home.css?v=showcase">
+<link rel="stylesheet" href="styles/components/visitors.css?v=editor">
 <script src="scripts/components/navigation.js" defer></script>
 <script src="scripts/components/external-links.js" defer></script>
 <script src="scripts/components/cursor.js" defer></script>
 <script src="scripts/components/footer.js" defer></script>
 <script src="scripts/components/paysites.js" defer></script>
 <script src="scripts/components/favorites.js" defer></script>
-<script src="scripts/components/visitors.js" defer></script>
-<script src="scripts/pages/drawing.js" defer></script>
+<script src="scripts/components/visitors.js?v=showcase" defer></script>
+<script src="scripts/pages/drawing.js?v=editor" defer></script>
 <script src="scripts/components/community.js" defer></script>
 <script src="scripts/data/portfolio-data.js" defer></script>
 <script src="scripts/data/notebook-data.js" defer></script>
 <script src="scripts/gallery.js" defer></script>
-<script src="scripts/pages/home.js" defer></script>
+<script src="scripts/pages/home.js?v=showcase" defer></script>
 </head>
 <body>
   <div data-component="navigation"></div>
@@ -217,7 +217,7 @@
                 <canvas class="brush-outline" aria-hidden="true" hidden></canvas>
               </div>
               <div class="drawing-tools">
-                <div class="drawing-buttons" role="group" aria-label="Tools">
+                <div class="drawing-buttons drawing-toolbar" role="group" aria-label="Tools">
                   <button class="aero-button" data-tool="brush" aria-pressed="true" aria-label="Pencil">
                     <img src="assets/images/site/icons/pencil.png" width="44" height="44" alt="">
                   </button>
@@ -230,33 +230,70 @@
                   <button class="aero-button" data-tool="eraser" aria-pressed="false" aria-label="Eraser">
                     <img src="assets/images/site/icons/erase.png" width="44" height="44" alt="">
                   </button>
+                  <div class="drawing-quick-colors" role="group" aria-label="Quick colors"></div>
                 </div>
-                <div class="drawing-buttons">
+                <div class="drawing-buttons brush-settings">
                   <label>Size <input type="range" min="1" max="24" value="3" aria-label="Brush size"> <output>3</output></label>
                   <select aria-label="Brush shape"><option value="circle">Round</option><option value="square">Square</option></select>
                 </div>
                 <div class="drawing-palette" id="drawing-palette" aria-label="Inu-sual palette"></div>
-                <button type="button" class="aero-button" data-more-colors aria-expanded="false"
-                        aria-controls="drawing-palette">More colors</button>
               </div>
-              <div class="drawing-buttons">
-                <button class="aero-button" data-expand>Enlarge</button>
+              <button class="aero-button" data-expand>Enlarge for more tools &amp; colors</button>
+              <div class="drawing-buttons drawing-actions">
+                <label class="drawing-identity visitor-identity" hidden>
+                  <input type="checkbox" name="anonymous" checked> Anonymous
+                </label>
                 <button class="aero-button" data-save>Save PNG</button>
-                <div class="drawing-identity visitor-identity" role="group" aria-label="Drawing signature" hidden>
-                  <label><input type="radio" name="drawing-identity" value="anonymous" checked> Anonymous</label>
-                  <label><input type="radio" name="drawing-identity" value="signed"> Include my username</label>
-                </div>
                 <button class="cta" data-send disabled>Send anonymously</button>
               </div>
               <p role="status"></p>
             </div>
-            <p class="drawing-note">Wolno may share approved drawings in the <a href="pages/drawings">visitor gallery</a>.</p>
+            <p class="drawing-note">Drawings need approval to appear in the gallery.</p>
           </div>
         </section>
       </div>
       <dialog class="window drawing-dialog" aria-label="Enlarged drawing">
-        <button class="aero-button drawing-close" type="button">Close</button>
+        <div class="window-head">DRAW SOMETHING
+          <button class="aero-button drawing-close" type="button">Close</button>
+        </div>
       </dialog>
+      <section class="window showcase" id="visitor-showcase" aria-label="VISITOR GALLERY SHOWCASE">
+        <h2 class="window-head">VISITOR GALLERY</h2>
+        <div class="window-body">
+          <div class="showcase-grid"></div>
+          <p class="showcase-status" role="status">Loading approved drawings…</p>
+          <div class="showcase-controls">
+            <button type="button" class="aero-button" data-pause hidden>Pause</button>
+            <button type="button" class="aero-button" data-next hidden>Next »</button>
+            <a class="cta" href="pages/drawings">View full gallery »</a>
+          </div>
+        </div>
+      </section>
+      <section class="window">
+        <h2 class="window-head">PORTFOLIO</h2>
+        <div class="window-body">
+          <div class="filters" role="group" aria-label="Filter artwork">
+            <button class="aero-button" data-filter="Best works" aria-pressed="true">Best works</button>
+            <button class="aero-button" data-filter="all" aria-pressed="false">All works</button>
+            <button class="aero-button" data-filter="Digital Art" aria-pressed="false">Digital</button>
+            <button class="aero-button" data-filter="Traditional Art" aria-pressed="false">Traditional</button>
+            <a href="pages/portfolio">Full portfolio »</a>
+          </div>
+          <div class="gallery"></div>
+        </div>
+      </section>
+      <section class="window showcase" id="notebook-showcase" aria-label="THE NOTEBOOK">
+        <h2 class="window-head">THE NOTEBOOK</h2>
+        <div class="window-body">
+          <div class="showcase-grid"></div>
+          <p class="showcase-status" role="status"></p>
+          <div class="showcase-controls">
+            <button type="button" class="aero-button" data-pause hidden>Pause</button>
+            <button type="button" class="aero-button" data-next hidden>Next »</button>
+            <a class="cta" href="pages/notebook">Open notebook »</a>
+          </div>
+        </div>
+      </section>
       <div class="bottom-grid">
         <section class="window">
           <h2 class="window-head">LATEST CHAPTER</h2>
@@ -280,29 +317,6 @@
           </div>
         </section>
       </div>
-      <section class="window">
-        <h2 class="window-head">PORTFOLIO</h2>
-        <div class="window-body">
-          <div class="filters" role="group" aria-label="Filter artwork">
-            <button class="aero-button" data-filter="Best works" aria-pressed="true">Best works</button>
-            <button class="aero-button" data-filter="all" aria-pressed="false">All works</button>
-            <button class="aero-button" data-filter="Digital Art" aria-pressed="false">Digital</button>
-            <button class="aero-button" data-filter="Traditional Art" aria-pressed="false">Traditional</button>
-            <a href="pages/portfolio">Full portfolio »</a>
-          </div>
-          <div class="gallery"></div>
-        </div>
-      </section>
-      <section class="window">
-        <h2 class="window-head">NOTEBOOK</h2>
-        <div class="window-body preview notebook-preview">
-          <img alt="" hidden>
-          <div>
-            <p>My characters, drawn by other artists.</p>
-            <a class="cta" href="pages/notebook">Open notebook »</a>
-          </div>
-        </div>
-      </section>
     </main>
   </div>
   <div data-component="footer"></div>

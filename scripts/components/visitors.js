@@ -15,6 +15,7 @@ window.wolnoVisitors = (() => {
     viewer.addEventListener('close', () => artFavorites.close());
   }
   let sendDrawing;
+  let showApproved;
 
   async function setupFilter(store, db) {
     const form = moderation.querySelector('form');
@@ -269,12 +270,17 @@ window.wolnoVisitors = (() => {
   }
 
   function connect(auth, session, store, db) {
+    if (showApproved) {
+      store.onSnapshot(store.collection(db, 'dibujos'), snapshot => {
+        showApproved(snapshot.docs);
+      }, () => showApproved(null));
+    }
     for (const form of document.querySelectorAll('#guestbook-form, #message-form')) {
       setupForm(form, auth, session, store, db);
     }
     if (drawing) {
       const identity = drawing.parentElement.querySelector('.drawing-identity');
-      const anonymous = identity.querySelector('[value="anonymous"]');
+      const anonymous = identity.querySelector('[name="anonymous"]');
       auth.onAuthStateChanged(session, current => {
         anonymous.checked = true;
         identity.hidden = !current;
@@ -318,6 +324,7 @@ window.wolnoVisitors = (() => {
   }
 
   function unavailable() {
+    showApproved?.(null);
     const message = location.protocol === 'file:'
       ? 'Open the site over HTTP or HTTPS to send and read entries.'
       : 'Unable to connect. Please reload the page.';
@@ -326,5 +333,8 @@ window.wolnoVisitors = (() => {
     if (drawing) drawing.closest('.drawing-editor').querySelector('[role="status"]').textContent = message;
   }
 
-  return { connect, unavailable, sendDrawing: pixels => sendDrawing(pixels) };
+  return {
+    connect, unavailable, sendDrawing: pixels => sendDrawing(pixels),
+    onApproved: render => { showApproved = render; }
+  };
 })();

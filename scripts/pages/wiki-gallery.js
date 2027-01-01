@@ -52,6 +52,8 @@
     artFavorites.mark(button, source(image));
     if (image.dataset.drawing) {
       const figure = image.closest('figure');
+      const credit = figure.querySelector('figcaption');
+      const customCredit = credit.textContent.trim();
       figure.hidden = true;
       if (artFavorites.drawingId(source(image))) {
         artFavorites.watchDrawing(source(image), drawing => {
@@ -62,9 +64,9 @@
             return;
           }
           image.src = drawing.url;
-          image.alt = drawing.title;
-          button.setAttribute('aria-label', 'View ' + drawing.title);
-          figure.querySelector('figcaption').textContent = drawing.title;
+          if (!customCredit) credit.textContent = drawing.title;
+          image.alt = customCredit || drawing.title;
+          button.setAttribute('aria-label', 'View ' + image.alt);
         });
       }
     }
