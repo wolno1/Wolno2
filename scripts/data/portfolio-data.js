@@ -4,6 +4,13 @@
 window.portfolioItems = 
 [
     {
+        "file": "2027/2027-01-01.png",
+        "date": "2027-01-01",
+        "descriptionHtml": "Birthday art for <a href=\"https://x.com/AlotaArt\" target=\"_blank\" rel=\"noopener noreferrer\">Alota</a>",
+        "alt": "Birthday art for Alota",
+        "tags": ["Best works", "Digital Art", "Fanart", "Other's OCs"]
+    },
+    {
         "file": "2026/2026-12-30.png",
         "date": "2026-12-30",
         "descriptionHtml": "PaRappa in the Dropout Bear outfit, last art of 2026",
