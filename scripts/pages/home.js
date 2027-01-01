@@ -97,11 +97,9 @@ function showcase(id, makeCard) {
   const section = document.getElementById(id);
   const grid = section.querySelector('.showcase-grid');
   const status = section.querySelector('.showcase-status');
-  const pause = section.querySelector('[data-pause]');
-  const next = section.querySelector('[data-next]');
   const narrow = matchMedia('(max-width: 640px)');
   const hover = matchMedia('(hover: hover)');
-  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false;
   let items = [];
   let queue = [];
@@ -109,7 +107,7 @@ function showcase(id, makeCard) {
 
   function schedule() {
     clearTimeout(timer);
-    if (paused || !visible || next.hidden || document.hidden || viewer.open ||
+    if (reducedMotion.matches || !visible || items.length <= grid.childElementCount || document.hidden || viewer.open ||
         (hover.matches && grid.matches(':hover')) || grid.matches(':has(:focus-visible)')) return;
     timer = setTimeout(advance, 7000);
   }
@@ -133,17 +131,10 @@ function showcase(id, makeCard) {
     items = entries;
     queue = shuffled(items);
     status.textContent = items.length ? '' : emptyText;
-    pause.hidden = next.hidden = items.length <= (narrow.matches ? 1 : 3);
     advance();
   }
 
-  pause.textContent = paused ? 'Play' : 'Pause';
-  pause.onclick = () => {
-    paused = !paused;
-    pause.textContent = paused ? 'Play' : 'Pause';
-    schedule();
-  };
-  next.onclick = advance;
+  reducedMotion.addEventListener('change', schedule);
   narrow.addEventListener('change', () => update(items, status.textContent));
   grid.addEventListener('mouseenter', schedule);
   grid.addEventListener('mouseleave', schedule);

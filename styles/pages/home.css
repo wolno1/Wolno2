@@ -178,12 +178,10 @@
 .showcase-grid canvas { image-rendering: pixelated; height: auto; aspect-ratio: 2 / 1; }
 .showcase-grid .art:hover canvas { border-color: var(--pink); }
 .showcase-status:empty { display: none; }
-.showcase-controls {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+.showcase-link {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
 }
 dialog:has([data-favorite^="drawing%2F"]) > img { image-rendering: pixelated; width: min(768px, 100%); }
 .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
