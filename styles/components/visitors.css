@@ -46,7 +46,10 @@
   border: 3px ridge #d2d0df;
   background: var(--silver);
   box-shadow: 2px 2px #08080b;
+  overflow: hidden;
 }
+.drawing-surface { position: relative; transform-origin: top left; }
+.touch-control, .touch-controls, .touch-hint { display: none; }
 .drawing-note { margin-top: 12px; font-size: 12px; text-align: center; }
 .drawing-frame canvas, .visitor-entries canvas {
   display: block;
@@ -63,8 +66,8 @@
   pointer-events: none;
 }
 .drawing-frame:has(.brush-outline:not([hidden])) canvas { cursor: none; }
-.drawing-frame.is-moving canvas { cursor: move; }
-.drawing-frame.is-flipped canvas { transform: scaleX(-1); }
+.drawing-surface.is-moving canvas { cursor: move; }
+.drawing-surface.is-flipped canvas { transform: scaleX(-1); }
 .drawing-tools { width: 100%; }
 .drawing-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
 .drawing-buttons button { padding: 6px 8px; }
@@ -87,6 +90,7 @@
 .drawing-dialog .drawing-toolbar { grid-column: 1 / -1; }
 .drawing-dialog [data-tool="wand"], .drawing-dialog [data-flip] { margin-left: 6px; }
 .drawing-toolbar [data-tool] img { width: 32px; height: 32px; }
+.drawing-toolbar [data-tool="move"] { padding-inline: 8px; }
 .drawing-quick-colors {
   display: flex;
   gap: 5px;
@@ -178,7 +182,7 @@
 .layer-header, .layer-row { display: flex; align-items: center; gap: 5px; }
 .layer-header { flex-wrap: wrap; }
 .layer-header b { width: 100%; }
-.layer-header button { flex: 1; display: grid; place-items: center; }
+.layer-header button:not(.touch-control) { flex: 1; display: grid; place-items: center; }
 .layer-panel button { padding: 4px 6px; min-height: 34px; }
 .layer-panel button:disabled { opacity: .45; cursor: default; }
 .layer-panel img { image-rendering: pixelated; }
@@ -199,13 +203,82 @@
   .drawing-dialog .drawing-tools { grid-column: 3; grid-row: 2; }
   .drawing-dialog .drawing-actions { grid-column: 3; grid-row: 3; }
 }
-@media (max-width: 640px) {
-  .drawing-dialog .drawing-editor { grid-template-columns: 90px minmax(0, 1fr); gap: 6px; }
-  .layer-panel { padding: 3px; }
-  .layer-header, .layer-row { gap: 2px; }
-  .layer-panel button { padding: 2px; min-height: 30px; }
-  .layer-header img { width: 20px; height: 20px; }
-  .layer-list { max-height: 105px; }
-  .layer-row [data-layer] { text-align: center; }
-  .layer-row [data-layer] span { display: none; }
+@media (pointer: coarse) {
+  .drawing-dialog .touch-control { display: inline-flex; align-items: center; justify-content: center; }
+}
+@media (max-width: 859px), (pointer: coarse) {
+  body:has(.drawing-dialog[open]) { overflow: hidden; }
+  .drawing-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 8px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .drawing-dialog .window-head {
+    position: sticky;
+    top: -8px;
+    z-index: 2;
+    margin: -8px -8px 8px;
+    padding-top: max(4px, env(safe-area-inset-top));
+  }
+  .drawing-dialog .touch-controls { display: flex; grid-column: 1 / -1; }
+  .touch-hint { display: block; margin-top: 12px; font-size: 12px; }
+  .drawing-dialog button, .drawing-window .drawing-actions button, .drawing-window [data-expand] { min-height: 44px; }
+  .drawing-dialog button:disabled { opacity: .45; cursor: default; }
+  .drawing-dialog .drawing-toolbar .drawing-buttons { flex-wrap: wrap; gap: 5px; }
+  .drawing-dialog .drawing-toolbar .drawing-buttons button { min-width: 44px; }
+  .drawing-dialog .drawing-quick-colors button { width: 40px; min-height: 40px; }
+  .drawing-dialog .drawing-palette { width: min(100%, 400px); gap: 8px 14px; }
+  .drawing-dialog .drawing-palette button { min-height: 0; }
+  .drawing-dialog .brush-settings input { width: clamp(95px, 30vw, 165px); height: 36px; }
+  .drawing-dialog .brush-settings select { min-height: 44px; }
+  .drawing-dialog .brush-settings button { min-width: 44px; font-size: 18px; }
+  .drawing-dialog .drawing-identity { min-height: 44px; }
+  .drawing-dialog .drawing-identity input { width: 20px; height: 20px; }
+  .drawing-dialog .layer-header b { width: auto; }
+  .drawing-dialog .layer-header button { min-width: 38px; }
+  .drawing-dialog .layer-header [data-multi] { flex: 1 0 auto; }
+  .drawing-dialog .layer-list { max-height: 140px; }
+}
+@media (min-width: 860px) {
+  .touch-controls [data-layers] { display: none; }
+}
+@media (max-width: 859px) {
+  .drawing-dialog .drawing-editor { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .drawing-dialog .drawing-frame, .drawing-dialog .layer-panel { grid-column: 1; grid-row: auto; }
+  .drawing-dialog .drawing-frame { width: min(100%, 135dvh); }
+  .drawing-dialog .layer-panel:not(.is-open) { display: none; }
+  .drawing-dialog .drawing-toolbar { padding: 4px; }
+  .drawing-dialog .drawing-quick-colors { margin: 0; padding: 0; border: none; }
+  .drawing-dialog .drawing-tools { gap: 8px; }
+  .drawing-dialog .drawing-actions { padding-top: 6px; }
+}
+@media (max-width: 520px) {
+  .drawing-dialog .drawing-toolbar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .drawing-dialog .drawing-toolbar .drawing-buttons { display: contents; }
+  .drawing-dialog .drawing-toolbar .drawing-buttons button { margin: 0; min-width: 0; }
+  .drawing-dialog .drawing-toolbar [data-tool="move"] { grid-column: span 2; }
+  .drawing-dialog .drawing-quick-colors { grid-column: span 2; justify-content: space-evenly; }
+  .drawing-dialog .drawing-toolbar [data-deselect] { grid-column: span 2; padding: 2px; }
+  .drawing-dialog .brush-settings { gap: 4px; }
+  .drawing-dialog .brush-settings select { width: 88px; }
+  .drawing-dialog .brush-settings input { width: min(26vw, 115px); }
+  .drawing-dialog .layer-header b { display: none; }
+}
+@media (max-width: 370px) {
+  .drawing-dialog .drawing-toolbar { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .drawing-dialog .drawing-toolbar [data-deselect] { grid-column: 1 / -1; }
+  .drawing-dialog .brush-settings select { width: 100%; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 859px) {
+  .drawing-dialog .drawing-editor { grid-template-columns: minmax(0, 1fr) minmax(190px, 32%); }
+  .drawing-dialog .drawing-frame { grid-row: 2; width: min(100%, 90dvh); }
+  .drawing-dialog .touch-controls { grid-column: 2; grid-row: 2; align-self: center; }
+  .drawing-dialog .touch-controls button { flex: 1 0 42%; }
+  .drawing-dialog .layer-panel { grid-column: 1 / -1; }
+  .drawing-dialog .drawing-toolbar .drawing-buttons button { min-width: 38px; }
+  .drawing-dialog .drawing-toolbar { gap: 4px; }
 }
