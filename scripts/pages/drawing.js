@@ -20,19 +20,23 @@ window.wolnoDrawing = (() => {
     '#FFFFFF',
   ];
 
+  const colors = palette.map(hex => [
+    parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5), 16), 255
+  ]);
+
+  function renderPixels(context, image, pixels) {
+    for (let i = 0; i < pixels.length; i++) {
+      image.data.set(colors[pixels[i]] || colors[0], i * 4);
+    }
+    context.putImageData(image, 0, 0);
+  }
+
   function paint(canvas, pixels) {
     // Keep the original aspect ratio of submissions made before the wide canvas.
     canvas.width = pixels.length === 19200 ? 160 : 192;
     canvas.height = pixels.length / canvas.width;
     const context = canvas.getContext('2d');
-    const colors = palette.map(hex => [
-      parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5), 16), 255
-    ]);
-    const image = context.createImageData(canvas.width, canvas.height);
-    for (let i = 0; i < pixels.length; i++) {
-      image.data.set(colors[pixels[i]] || colors[0], i * 4);
-    }
-    context.putImageData(image, 0, 0);
+    renderPixels(context, context.createImageData(canvas.width, canvas.height), pixels);
   }
 
   function savePNG(canvas, filename = 'wolno-art.png') {
@@ -72,6 +76,15 @@ window.wolnoDrawing = (() => {
   const outline = editor.querySelector('.brush-outline');
   const preview = outline.getContext('2d');
   const pixels = new Uint8Array(canvas.width * canvas.height);
+  const image = context.createImageData(canvas.width, canvas.height);
+  const layerList = editor.querySelector('.layer-list');
+  const addLayer = editor.querySelector('[data-add-layer]');
+  const clearLayer = editor.querySelector('[data-clear-layer]');
+  const deleteLayer = editor.querySelector('[data-delete-layer]');
+  const maxLayers = 8;
+  let nextId = 1;
+  let layers = [newLayer()];
+  let active = 0;
   const undo = [];
   const redo = [];
   let beforeStroke;
@@ -89,15 +102,130 @@ window.wolnoDrawing = (() => {
   let tool = 'brush';
   let previous;
   let pointer;
-  paint(canvas, pixels);
+  function newLayer() {
+    return { id: nextId++, visible: true, pixels: new Uint8Array(pixels.length) };
+  }
+
+  function composite() {
+    pixels.fill(0);
+    for (const layer of layers) {
+      if (!layer.visible) continue;
+      for (let i = 0; i < pixels.length; i++) {
+        if (layer.pixels[i]) pixels[i] = layer.pixels[i];
+      }
+    }
+    renderPixels(context, image, pixels);
+  }
+
+  // Each stroke replaces its layer buffer, so history can share unchanged layers.
+  function snapshot() {
+    return { layers: layers.map(layer => ({ ...layer })), active };
+  }
+
+  function remember(state) {
+    undo.push(state);
+    if (undo.length > 100) undo.shift();
+    redo.length = 0;
+  }
+
+  function renderLayers() {
+    const focused = document.activeElement;
+    const focusIndex = focused?.dataset.layer ?? focused?.dataset.visibility;
+    const focusType = focused?.hasAttribute('data-visibility') ? 'visibility' : 'layer';
+    const scroll = layerList.scrollTop;
+    layerList.replaceChildren();
+    addLayer.disabled = layers.length >= maxLayers;
+    deleteLayer.disabled = layers.length === 1;
+    clearLayer.disabled = !layers[active].pixels.some(Boolean);
+    for (let index = layers.length - 1; index >= 0; index--) {
+      const layer = layers[index];
+      const row = document.createElement('div');
+      row.className = 'layer-row';
+      row.classList.toggle('is-hidden', !layer.visible);
+      const select = document.createElement('button');
+      select.type = 'button';
+      select.className = 'aero-button';
+      select.dataset.layer = index;
+      const label = document.createElement('span');
+      label.textContent = 'Layer ';
+      select.append(label, String(layer.id));
+      select.setAttribute('aria-label', 'Layer ' + layer.id);
+      select.setAttribute('aria-pressed', String(active === index));
+      select.onclick = () => {
+        finishStroke();
+        active = index;
+        status.textContent = '';
+        renderLayers();
+      };
+      const eye = document.createElement('button');
+      eye.type = 'button';
+      eye.className = 'aero-button';
+      eye.dataset.visibility = index;
+      eye.title = (layer.visible ? 'Hide' : 'Show') + ' layer ' + layer.id;
+      eye.setAttribute('aria-label', eye.title);
+      const icon = document.createElement('img');
+      icon.src = 'assets/images/site/icons/' + (layer.visible ? 'openeye' : 'closedeye') + '.png';
+      icon.width = icon.height = 22;
+      icon.alt = '';
+      eye.append(icon);
+      eye.onclick = () => {
+        finishStroke();
+        remember(snapshot());
+        layer.visible = !layer.visible;
+        refreshLayers();
+      };
+      row.append(eye, select);
+      layerList.append(row);
+    }
+    layerList.scrollTop = scroll;
+    if (focusIndex !== undefined) {
+      layerList.querySelector('[data-' + focusType + '="' + focusIndex + '"]')?.focus({ preventScroll: true });
+    }
+    if (focusType === 'visibility') return;
+    const selected = layerList.querySelector('[aria-pressed="true"]');
+    if (selected.offsetTop < layerList.scrollTop) layerList.scrollTop = selected.offsetTop;
+    if (selected.offsetTop + selected.offsetHeight > layerList.scrollTop + layerList.clientHeight) {
+      layerList.scrollTop = selected.offsetTop + selected.offsetHeight - layerList.clientHeight;
+    }
+  }
+
+  function refreshLayers() {
+    composite();
+    renderLayers();
+    status.textContent = '';
+  }
+
+  addLayer.onclick = () => {
+    finishStroke();
+    remember(snapshot());
+    layers.push(newLayer());
+    active = layers.length - 1;
+    refreshLayers();
+  };
+  clearLayer.onclick = () => {
+    finishStroke();
+    remember(snapshot());
+    layers[active].pixels = new Uint8Array(pixels.length);
+    refreshLayers();
+  };
+  deleteLayer.onclick = () => {
+    finishStroke();
+    remember(snapshot());
+    layers.splice(active, 1);
+    active = Math.min(active, layers.length - 1);
+    refreshLayers();
+  };
+  refreshLayers();
 
   function finishStroke() {
     previous = undefined;
     pointer = undefined;
-    if (beforeStroke?.some((pixel, index) => pixel !== pixels[index])) {
-      undo.push(beforeStroke);
-      if (undo.length > 100) undo.shift();
-      redo.length = 0;
+    if (beforeStroke) {
+      const original = beforeStroke.layers[active].pixels;
+      if (original.some((pixel, index) => pixel !== layers[active].pixels[index])) {
+        remember(beforeStroke);
+        clearLayer.disabled = !layers[active].pixels.some(Boolean);
+      }
     }
     beforeStroke = undefined;
   }
@@ -111,10 +239,9 @@ window.wolnoDrawing = (() => {
     const source = key === 'z' ? undo : redo;
     const destination = key === 'z' ? redo : undo;
     if (!source.length) return;
-    destination.push(pixels.slice());
-    pixels.set(source.pop());
-    paint(canvas, pixels);
-    status.textContent = '';
+    destination.push(snapshot());
+    ({ layers, active } = source.pop());
+    refreshLayers();
   });
 
   function selectTool(name) {
@@ -179,11 +306,9 @@ window.wolnoDrawing = (() => {
 
   function stamp(x, y) {
     const index = tool === 'eraser' ? 0 : color;
-    context.fillStyle = palette[index];
     for (const row of brushRows(x, y)) {
       const start = row.y * canvas.width;
-      pixels.fill(index, start + row.left, start + row.right);
-      context.fillRect(row.left, row.y, row.right - row.left, 1);
+      layers[active].pixels.fill(index, start + row.left, start + row.right);
     }
   }
 
@@ -219,6 +344,7 @@ window.wolnoDrawing = (() => {
   }
 
   function fill(start) {
+    const pixels = layers[active].pixels;
     const original = pixels[start];
     if (original === color) return;
     const pending = [];
@@ -228,16 +354,15 @@ window.wolnoDrawing = (() => {
       pending.push(index);
     }
     visit(start);
-    context.fillStyle = palette[color];
     while (pending.length) {
       const index = pending.pop();
       const x = index % canvas.width;
-      context.fillRect(x, Math.floor(index / canvas.width), 1, 1);
       if (x > 0) visit(index - 1);
       if (x < canvas.width - 1) visit(index + 1);
       if (index >= canvas.width) visit(index - canvas.width);
       if (index < pixels.length - canvas.width) visit(index + canvas.width);
     }
+    composite();
     status.textContent = '';
   }
 
@@ -247,7 +372,7 @@ window.wolnoDrawing = (() => {
     const y = Math.max(0, Math.min(canvas.height - 1, Math.floor((event.clientY - bounds.top) * canvas.height / bounds.height)));
     const inside = event.clientX >= bounds.left && event.clientX < bounds.right
       && event.clientY >= bounds.top && event.clientY < bounds.bottom;
-    if (inside && event.pointerType !== 'touch' && (tool === 'brush' || tool === 'eraser')) {
+    if (inside && layers[active].visible && event.pointerType !== 'touch' && (tool === 'brush' || tool === 'eraser')) {
       showOutline(x, y, bounds);
     } else {
       outline.hidden = true;
@@ -269,13 +394,21 @@ window.wolnoDrawing = (() => {
       stamp(Math.round(start.x + (x - start.x) * i / steps), Math.round(start.y + (y - start.y) * i / steps));
     }
     previous = { x, y };
+    composite();
     status.textContent = '';
   }
 
   canvas.onpointerdown = event => {
     if (pointer !== undefined || event.button !== 0) return;
     canvas.focus({ preventScroll: true });
-    if (tool !== 'picker') beforeStroke = pixels.slice();
+    if (tool !== 'picker') {
+      if (!layers[active].visible) {
+        status.textContent = 'Show the selected layer before drawing.';
+        return;
+      }
+      beforeStroke = snapshot();
+      layers[active].pixels = layers[active].pixels.slice();
+    }
     if (tool === 'brush' || tool === 'eraser') {
       pointer = event.pointerId;
       canvas.setPointerCapture(pointer);
@@ -295,7 +428,15 @@ window.wolnoDrawing = (() => {
   };
   dialog.querySelector('.drawing-close').onclick = () => dialog.close();
   dialog.onclose = () => {
+    finishStroke();
     parent.append(editor);
+    if (!layers[active].visible) {
+      const visible = layers.map(layer => layer.visible).lastIndexOf(true);
+      if (visible >= 0) {
+        active = visible;
+        renderLayers();
+      }
+    }
     expand.focus();
   };
   editor.querySelector('[data-save]').onclick = () => savePNG(canvas);

@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles/components/community.css">
 <link rel="stylesheet" href="styles/components/favorites.css">
 <link rel="stylesheet" href="styles/pages/home.css?v=showcase2">
-<link rel="stylesheet" href="styles/components/visitors.css?v=editor">
+<link rel="stylesheet" href="styles/components/visitors.css?v=layers-left">
 <script src="scripts/components/navigation.js" defer></script>
 <script src="scripts/components/external-links.js" defer></script>
 <script src="scripts/components/cursor.js" defer></script>
@@ -25,7 +25,7 @@
 <script src="scripts/components/paysites.js" defer></script>
 <script src="scripts/components/favorites.js" defer></script>
 <script src="scripts/components/visitors.js?v=showcase" defer></script>
-<script src="scripts/pages/drawing.js?v=editor" defer></script>
+<script src="scripts/pages/drawing.js?v=layers-left" defer></script>
 <script src="scripts/components/community.js" defer></script>
 <script src="scripts/data/portfolio-data.js" defer></script>
 <script src="scripts/data/notebook-data.js" defer></script>
@@ -216,6 +216,21 @@
                         aria-keyshortcuts="Control+Z Control+Y"></canvas>
                 <canvas class="brush-outline" aria-hidden="true" hidden></canvas>
               </div>
+              <section class="layer-panel" aria-label="Layers">
+                <div class="layer-header">
+                  <b>Layers</b>
+                  <button class="aero-button" type="button" data-add-layer title="Add layer" aria-label="Add layer">
+                    <img src="assets/images/site/icons/newlayer.png" width="22" height="22" alt="">
+                  </button>
+                  <button class="aero-button" type="button" data-clear-layer title="Clear layer" aria-label="Clear layer">
+                    <img src="assets/images/site/icons/eraselayer.png" width="22" height="22" alt="">
+                  </button>
+                  <button class="aero-button" type="button" data-delete-layer title="Delete layer" aria-label="Delete layer">
+                    <img src="assets/images/site/icons/trashcan.png" width="22" height="22" alt="">
+                  </button>
+                </div>
+                <div class="layer-list"></div>
+              </section>
               <div class="drawing-tools">
                 <div class="drawing-buttons drawing-toolbar" role="group" aria-label="Tools">
                   <button class="aero-button" data-tool="brush" aria-pressed="true" aria-label="Pencil">
