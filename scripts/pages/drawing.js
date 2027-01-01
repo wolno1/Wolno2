@@ -75,7 +75,15 @@ window.wolnoDrawing = (() => {
   const context = canvas.getContext('2d');
   const outline = editor.querySelector('.brush-outline');
   const preview = outline.getContext('2d');
+  const selectionOutline = editor.querySelector('.selection-outline');
+  const boundary = selectionOutline.getContext('2d');
+  const lassoCanvas = document.createElement('canvas');
+  lassoCanvas.width = canvas.width;
+  lassoCanvas.height = canvas.height;
+  const lasso = lassoCanvas.getContext('2d', { willReadFrequently: true });
+  const deselect = editor.querySelector('[data-deselect]');
   const pixels = new Uint8Array(canvas.width * canvas.height);
+  const footprint = new Uint8Array(pixels.length);
   const image = context.createImageData(canvas.width, canvas.height);
   const layerList = editor.querySelector('.layer-list');
   const addLayer = editor.querySelector('[data-add-layer]');
@@ -85,6 +93,9 @@ window.wolnoDrawing = (() => {
   let nextId = 1;
   let layers = [newLayer()];
   let active = 0;
+  let selectedLayers = new Set([active]);
+  let selection = null;
+  let drag;
   const undo = [];
   const redo = [];
   let beforeStroke;
@@ -96,6 +107,9 @@ window.wolnoDrawing = (() => {
   const status = editor.querySelector('[role="status"]');
   const expand = editor.querySelector('[data-expand]');
   const dialog = document.querySelector('.drawing-dialog');
+  const flip = editor.querySelector('[data-flip]');
+  const help = dialog.querySelector('.drawing-help');
+  const shortcuts = document.querySelector('.shortcut-dialog');
   const parent = editor.parentElement;
   const send = editor.querySelector('[data-send]');
   let color = 1;
@@ -119,7 +133,7 @@ window.wolnoDrawing = (() => {
 
   // Each stroke replaces its layer buffer, so history can share unchanged layers.
   function snapshot() {
-    return { layers: layers.map(layer => ({ ...layer })), active };
+    return { layers: layers.map(layer => ({ ...layer })), active, selectedLayers, selection };
   }
 
   function remember(state) {
@@ -150,10 +164,19 @@ window.wolnoDrawing = (() => {
       label.textContent = 'Layer ';
       select.append(label, String(layer.id));
       select.setAttribute('aria-label', 'Layer ' + layer.id);
-      select.setAttribute('aria-pressed', String(active === index));
-      select.onclick = () => {
+      select.title = 'Ctrl + click to select multiple layers';
+      select.setAttribute('aria-pressed', String(selectedLayers.has(index)));
+      select.setAttribute('aria-current', String(active === index));
+      select.onclick = event => {
         finishStroke();
-        active = index;
+        selectedLayers = event.ctrlKey ? new Set(selectedLayers) : new Set();
+        if (selectedLayers.has(index) && selectedLayers.size > 1) {
+          selectedLayers.delete(index);
+          if (index === active) active = [...selectedLayers].pop();
+        } else {
+          selectedLayers.add(index);
+          active = index;
+        }
         status.textContent = '';
         renderLayers();
       };
@@ -182,7 +205,7 @@ window.wolnoDrawing = (() => {
       layerList.querySelector('[data-' + focusType + '="' + focusIndex + '"]')?.focus({ preventScroll: true });
     }
     if (focusType === 'visibility') return;
-    const selected = layerList.querySelector('[aria-pressed="true"]');
+    const selected = layerList.querySelector('[aria-current="true"]');
     if (selected.offsetTop < layerList.scrollTop) layerList.scrollTop = selected.offsetTop;
     if (selected.offsetTop + selected.offsetHeight > layerList.scrollTop + layerList.clientHeight) {
       layerList.scrollTop = selected.offsetTop + selected.offsetHeight - layerList.clientHeight;
@@ -192,6 +215,7 @@ window.wolnoDrawing = (() => {
   function refreshLayers() {
     composite();
     renderLayers();
+    renderSelection();
     status.textContent = '';
   }
 
@@ -200,6 +224,7 @@ window.wolnoDrawing = (() => {
     remember(snapshot());
     layers.push(newLayer());
     active = layers.length - 1;
+    selectedLayers = new Set([active]);
     refreshLayers();
   };
   clearLayer.onclick = () => {
@@ -213,38 +238,122 @@ window.wolnoDrawing = (() => {
     remember(snapshot());
     layers.splice(active, 1);
     active = Math.min(active, layers.length - 1);
+    selectedLayers = new Set([active]);
     refreshLayers();
   };
-  refreshLayers();
-
   function finishStroke() {
     previous = undefined;
     pointer = undefined;
+    canvas.parentElement.classList.remove('is-moving');
     if (beforeStroke) {
-      const original = beforeStroke.layers[active].pixels;
-      if (original.some((pixel, index) => pixel !== layers[active].pixels[index])) {
+      const changed = drag ? drag.changed : beforeStroke.layers[active].pixels.some(
+        (pixel, index) => pixel !== layers[active].pixels[index]
+      );
+      if (changed) {
         remember(beforeStroke);
         clearLayer.disabled = !layers[active].pixels.some(Boolean);
       }
     }
+    drag = undefined;
     beforeStroke = undefined;
   }
 
-  editor.addEventListener('keydown', event => {
-    if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-    const key = event.key.toLowerCase();
-    if (key !== 'z' && key !== 'y') return;
-    event.preventDefault();
+  function clearSelection() {
     finishStroke();
-    const source = key === 'z' ? undo : redo;
-    const destination = key === 'z' ? redo : undo;
+    if (!selection) return;
+    remember(snapshot());
+    selection = null;
+    renderSelection();
+    status.textContent = '';
+  }
+  deselect.onclick = clearSelection;
+
+  function restore(source, destination) {
+    finishStroke();
     if (!source.length) return;
     destination.push(snapshot());
-    ({ layers, active } = source.pop());
+    ({ layers, active, selectedLayers, selection } = source.pop());
     refreshLayers();
+  }
+
+  const toolKeys = { b: 'brush', g: 'fill', i: 'picker', e: 'eraser', w: 'wand', m: 'rectangle', l: 'lasso' };
+  const bindings = new Map();
+  function shortcut(keys, label, action) {
+    const row = document.createElement('div');
+    const name = document.createElement('dt');
+    const value = document.createElement('dd');
+    const key = document.createElement('kbd');
+    name.textContent = label;
+    key.textContent = keys;
+    value.append(key);
+    row.append(name, value);
+    shortcuts.querySelector('.shortcut-list').append(row);
+    if (action) {
+      for (const alias of keys.split(' / ')) bindings.set(alias.toLowerCase(), action);
+    }
+  }
+
+  for (const [key, name] of Object.entries(toolKeys)) {
+    const button = editor.querySelector('[data-tool="' + name + '"]');
+    const label = button.getAttribute('aria-label');
+    button.title = label + ' (' + key.toUpperCase() + ')';
+    button.setAttribute('aria-keyshortcuts', key);
+    shortcut(key.toUpperCase(), label, () => button.click());
+  }
+  function resizeBrush(step) {
+    size.value = Number(size.value) + step;
+    size.oninput();
+  }
+  shortcut('[ / -', 'Smaller brush', () => resizeBrush(-1));
+  shortcut('] / +', 'Larger brush', () => resizeBrush(1));
+  shortcut('R', 'Round / square brush', () => { shape.value = shape.value === 'circle' ? 'square' : 'circle'; });
+  shortcut('F', 'Flip canvas view', () => flip.click());
+  shortcut('N', 'New layer', () => addLayer.click());
+  shortcut('H', 'Hide / show active layer', () => layerList.querySelector('[data-visibility="' + active + '"]').click());
+  shortcut('Ctrl + click', 'Select multiple layers');
+  shortcut('Ctrl + drag', 'Move selection or layers');
+  shortcut('Ctrl+D', 'Deselect', clearSelection);
+  shortcut('Esc', 'Deselect or close editor');
+  shortcut('Ctrl+Z', 'Undo', () => restore(undo, redo));
+  shortcut('Ctrl+Y / Ctrl+Shift+Z', 'Redo', () => restore(redo, undo));
+  shortcut('Ctrl+S', 'Save PNG', () => savePNG(canvas));
+  shortcut('?', 'Keyboard shortcuts', () => help.click());
+
+  function handleKey(event) {
+    if (event.altKey || event.metaKey || event.isComposing || event.defaultPrevented) return;
+    if (event.key === 'Escape' && selection) {
+      event.preventDefault();
+      clearSelection();
+      return;
+    }
+    if (event.target.matches('textarea, input:not([type="range"], [type="checkbox"]), [contenteditable]')) return;
+    const key = (event.ctrlKey ? 'ctrl+' : '') + (event.ctrlKey && event.shiftKey ? 'shift+' : '') + event.key.toLowerCase();
+    if (!dialog.open && !event.ctrlKey && !['b', 'g', 'i', 'e'].includes(key)) return;
+    const action = bindings.get(key);
+    if (!action) return;
+    event.preventDefault();
+    if (event.repeat && !['[', ']', '-', '+', 'ctrl+z', 'ctrl+y', 'ctrl+shift+z'].includes(key)) return;
+    action();
+  }
+  editor.addEventListener('keydown', handleKey);
+  dialog.querySelector('.window-head').addEventListener('keydown', handleKey);
+  help.onclick = () => shortcuts.showModal();
+  shortcuts.querySelector('button').onclick = () => shortcuts.close();
+  shortcuts.addEventListener('keydown', event => {
+    if (event.key === '?') shortcuts.close();
   });
 
+  flip.title = 'Flip canvas horizontally (F)';
+  flip.setAttribute('aria-keyshortcuts', 'F');
+  flip.onclick = () => {
+    finishStroke();
+    outline.hidden = true;
+    const flipped = canvas.parentElement.classList.toggle('is-flipped');
+    flip.setAttribute('aria-pressed', String(flipped));
+  };
+
   function selectTool(name) {
+    finishStroke();
     tool = name;
     outline.hidden = true;
     for (const button of tools) button.setAttribute('aria-pressed', String(button.dataset.tool === name));
@@ -306,9 +415,16 @@ window.wolnoDrawing = (() => {
 
   function stamp(x, y) {
     const index = tool === 'eraser' ? 0 : color;
+    const target = layers[active].pixels;
     for (const row of brushRows(x, y)) {
       const start = row.y * canvas.width;
-      layers[active].pixels.fill(index, start + row.left, start + row.right);
+      if (!selection) {
+        target.fill(index, start + row.left, start + row.right);
+        continue;
+      }
+      for (let i = start + row.left; i < start + row.right; i++) {
+        if (selection[i]) target[i] = index;
+      }
     }
   }
 
@@ -321,18 +437,21 @@ window.wolnoDrawing = (() => {
     preview.clearRect(0, 0, width, height);
     preview.scale(width / canvas.width, height / canvas.height);
     const rows = brushRows(x, y);
-    const path = new Path2D();
-    path.moveTo(rows[0].left, rows[0].y);
+    footprint.fill(0);
+    let hasPixels = false;
     for (const row of rows) {
-      path.lineTo(row.right, row.y);
-      path.lineTo(row.right, row.y + 1);
+      const offset = row.y * canvas.width;
+      for (let i = offset + row.left; i < offset + row.right; i++) {
+        if (selection && !selection[i]) continue;
+        footprint[i] = 1;
+        hasPixels = true;
+      }
     }
-    for (let i = rows.length - 1; i >= 0; i--) {
-      const row = rows[i];
-      path.lineTo(row.left, row.y + 1);
-      path.lineTo(row.left, row.y);
+    if (!hasPixels) {
+      outline.hidden = true;
+      return;
     }
-    path.closePath();
+    const path = perimeter(footprint, rows[0].y * canvas.width, (rows.at(-1).y + 1) * canvas.width);
     const pixel = canvas.width / bounds.width;
     preview.lineWidth = 3 * pixel;
     preview.strokeStyle = 'white';
@@ -343,14 +462,55 @@ window.wolnoDrawing = (() => {
     outline.hidden = false;
   }
 
-  function fill(start) {
-    const pixels = layers[active].pixels;
-    const original = pixels[start];
-    if (original === color) return;
+  function perimeter(mask, start = 0, end = mask.length) {
+    const path = new Path2D();
+    for (let i = start; i < end; i++) {
+      if (!mask[i]) continue;
+      const x = i % canvas.width;
+      const y = Math.floor(i / canvas.width);
+      if (!mask[i - canvas.width]) {
+        path.moveTo(x, y);
+        path.lineTo(x + 1, y);
+      }
+      if (!mask[i + canvas.width]) {
+        path.moveTo(x, y + 1);
+        path.lineTo(x + 1, y + 1);
+      }
+      if (!x || !mask[i - 1]) {
+        path.moveTo(x, y);
+        path.lineTo(x, y + 1);
+      }
+      if (x === canvas.width - 1 || !mask[i + 1]) {
+        path.moveTo(x + 1, y);
+        path.lineTo(x + 1, y + 1);
+      }
+    }
+    return path;
+  }
+
+  function renderSelection() {
+    deselect.hidden = selectionOutline.hidden = !selection;
+    if (!selection) return;
+    const scale = 4;
+    selectionOutline.width = canvas.width * scale;
+    selectionOutline.height = canvas.height * scale;
+    boundary.scale(scale, scale);
+    const path = perimeter(selection);
+    boundary.lineWidth = 0.75;
+    boundary.strokeStyle = 'white';
+    boundary.stroke(path);
+    boundary.lineWidth = 0.4;
+    boundary.strokeStyle = '#14101b';
+    boundary.stroke(path);
+  }
+
+  function region(source, start, limit) {
+    const mask = new Uint8Array(pixels.length);
+    const original = source[start];
     const pending = [];
     function visit(index) {
-      if (pixels[index] !== original) return;
-      pixels[index] = color;
+      if (mask[index] || source[index] !== original || (limit && !limit[index])) return;
+      mask[index] = 1;
       pending.push(index);
     }
     visit(start);
@@ -362,22 +522,115 @@ window.wolnoDrawing = (() => {
       if (index >= canvas.width) visit(index - canvas.width);
       if (index < pixels.length - canvas.width) visit(index + canvas.width);
     }
+    return mask;
+  }
+
+  function fill(start) {
+    const target = layers[active].pixels;
+    if (target[start] === color || (selection && !selection[start])) return;
+    const mask = region(target, start, selection);
+    for (let i = 0; i < mask.length; i++) {
+      if (mask[i]) target[i] = color;
+    }
     composite();
     status.textContent = '';
   }
 
+  function selectArea(x, y) {
+    const mask = new Uint8Array(pixels.length);
+    const start = drag.start;
+    if (tool === 'rectangle') {
+      const left = Math.min(start.x, x);
+      const right = Math.max(start.x, x);
+      for (let row = Math.min(start.y, y); row <= Math.max(start.y, y); row++) {
+        mask.fill(1, row * canvas.width + left, row * canvas.width + right + 1);
+      }
+    } else {
+      lasso.clearRect(0, 0, canvas.width, canvas.height);
+      lasso.lineTo(x + 0.5, y + 0.5);
+      lasso.fill('evenodd');
+      lasso.stroke();
+      const rgba = lasso.getImageData(0, 0, canvas.width, canvas.height).data;
+      for (let i = 0; i < mask.length; i++) {
+        if (rgba[i * 4 + 3] >= 128) mask[i] = 1;
+      }
+      mask[y * canvas.width + x] = 1;
+    }
+    selection = mask;
+    drag.changed = true;
+    renderSelection();
+  }
+
+  function moveArea(x, y) {
+    const dx = x - drag.start.x;
+    const dy = y - drag.start.y;
+    const mask = beforeStroke.selection;
+    const moved = mask && new Uint8Array(mask.length);
+    const targets = [];
+    for (const index of selectedLayers) {
+      const source = beforeStroke.layers[index];
+      if (!source.visible) continue;
+      const target = source.pixels.slice();
+      layers[index].pixels = target;
+      targets.push({ source: source.pixels, target });
+      if (!mask) target.fill(0);
+      else {
+        for (let i = 0; i < mask.length; i++) {
+          if (mask[i]) target[i] = 0;
+        }
+      }
+    }
+    for (let i = 0; i < pixels.length; i++) {
+      if (mask && !mask[i]) continue;
+      const px = i % canvas.width + dx;
+      const py = Math.floor(i / canvas.width) + dy;
+      if (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height) continue;
+      const dest = py * canvas.width + px;
+      if (moved) moved[dest] = 1;
+      for (const { source, target } of targets) {
+        if (source[i]) target[dest] = source[i];
+      }
+    }
+    selection = moved?.some(Boolean) ? moved : null;
+    drag.changed = dx !== 0 || dy !== 0;
+    composite();
+    renderSelection();
+  }
+
+  function pixelAt(event, bounds) {
+    const column = Math.floor((event.clientX - bounds.left) * canvas.width / bounds.width);
+    const x = canvas.parentElement.classList.contains('is-flipped') ? canvas.width - 1 - column : column;
+    const y = Math.floor((event.clientY - bounds.top) * canvas.height / bounds.height);
+    return {
+      x: Math.max(0, Math.min(canvas.width - 1, x)),
+      y: Math.max(0, Math.min(canvas.height - 1, y))
+    };
+  }
+
   function draw(event, hoverOnly = false) {
     const bounds = canvas.getBoundingClientRect();
-    const x = Math.max(0, Math.min(canvas.width - 1, Math.floor((event.clientX - bounds.left) * canvas.width / bounds.width)));
-    const y = Math.max(0, Math.min(canvas.height - 1, Math.floor((event.clientY - bounds.top) * canvas.height / bounds.height)));
+    const { x, y } = pixelAt(event, bounds);
     const inside = event.clientX >= bounds.left && event.clientX < bounds.right
       && event.clientY >= bounds.top && event.clientY < bounds.bottom;
-    if (inside && layers[active].visible && event.pointerType !== 'touch' && (tool === 'brush' || tool === 'eraser')) {
+    const moving = drag?.moving || (hoverOnly && event.ctrlKey);
+    canvas.parentElement.classList.toggle('is-moving', !!moving);
+    if (!moving && inside && layers[active].visible && event.pointerType !== 'touch' && (tool === 'brush' || tool === 'eraser')) {
       showOutline(x, y, bounds);
     } else {
       outline.hidden = true;
     }
     if (hoverOnly) return;
+    if (drag) {
+      if (drag.moving) moveArea(x, y);
+      else selectArea(x, y);
+      return;
+    }
+    if (tool === 'wand') {
+      remember(snapshot());
+      selection = region(pixels, y * canvas.width + x);
+      renderSelection();
+      return;
+    }
     if (tool === 'fill') {
       fill(y * canvas.width + x);
       return;
@@ -401,7 +654,21 @@ window.wolnoDrawing = (() => {
   canvas.onpointerdown = event => {
     if (pointer !== undefined || event.button !== 0) return;
     canvas.focus({ preventScroll: true });
-    if (tool !== 'picker') {
+    if (event.ctrlKey || tool === 'rectangle' || tool === 'lasso') {
+      const { x, y } = pixelAt(event, canvas.getBoundingClientRect());
+      if (event.ctrlKey && selection && !selection[y * canvas.width + x]) return;
+      if (event.ctrlKey && ![...selectedLayers].some(index => layers[index].visible)) {
+        status.textContent = 'Show a selected layer before moving it.';
+        return;
+      }
+      beforeStroke = snapshot();
+      drag = { start: { x, y }, moving: event.ctrlKey, changed: false };
+      if (!drag.moving && tool === 'lasso') {
+        lasso.beginPath();
+        lasso.moveTo(x + 0.5, y + 0.5);
+      }
+      status.textContent = '';
+    } else if (tool !== 'picker' && tool !== 'wand') {
       if (!layers[active].visible) {
         status.textContent = 'Show the selected layer before drawing.';
         return;
@@ -409,18 +676,35 @@ window.wolnoDrawing = (() => {
       beforeStroke = snapshot();
       layers[active].pixels = layers[active].pixels.slice();
     }
-    if (tool === 'brush' || tool === 'eraser') {
+    if (drag || tool === 'brush' || tool === 'eraser') {
       pointer = event.pointerId;
       canvas.setPointerCapture(pointer);
     }
-    draw(event);
-    if (tool === 'fill') finishStroke();
+    if (!drag?.moving) draw(event);
+    if (!drag && tool === 'fill') finishStroke();
   };
   canvas.onpointerenter = event => draw(event, true);
   canvas.onpointermove = event => draw(event, event.pointerId !== pointer);
-  canvas.onpointerleave = () => { outline.hidden = true; };
-  canvas.onpointercancel = canvas.onpointerleave;
+  canvas.onpointerup = event => {
+    if (event.pointerId !== pointer) return;
+    if (drag) draw(event);
+    finishStroke();
+  };
+  canvas.onpointerleave = () => {
+    outline.hidden = true;
+    canvas.parentElement.classList.remove('is-moving');
+  };
+  canvas.onpointercancel = () => {
+    canvas.onpointerleave();
+    if (drag) {
+      ({ layers, active, selectedLayers, selection } = beforeStroke);
+      beforeStroke = drag = undefined;
+      refreshLayers();
+    }
+    finishStroke();
+  };
   canvas.onlostpointercapture = finishStroke;
+  refreshLayers();
 
   expand.onclick = () => {
     dialog.append(editor);
@@ -429,11 +713,14 @@ window.wolnoDrawing = (() => {
   dialog.querySelector('.drawing-close').onclick = () => dialog.close();
   dialog.onclose = () => {
     finishStroke();
+    if (flip.getAttribute('aria-pressed') === 'true') flip.click();
     parent.append(editor);
+    if (['rectangle', 'lasso', 'wand'].includes(tool)) selectTool('brush');
     if (!layers[active].visible) {
       const visible = layers.map(layer => layer.visible).lastIndexOf(true);
       if (visible >= 0) {
         active = visible;
+        selectedLayers = new Set([active]);
         renderLayers();
       }
     }

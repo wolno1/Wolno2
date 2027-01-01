@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles/components/community.css">
 <link rel="stylesheet" href="styles/components/favorites.css">
 <link rel="stylesheet" href="styles/pages/home.css?v=showcase2">
-<link rel="stylesheet" href="styles/components/visitors.css?v=layers-left">
+<link rel="stylesheet" href="styles/components/visitors.css?v=shortcuts">
 <script src="scripts/components/navigation.js" defer></script>
 <script src="scripts/components/external-links.js" defer></script>
 <script src="scripts/components/cursor.js" defer></script>
@@ -25,7 +25,7 @@
 <script src="scripts/components/paysites.js" defer></script>
 <script src="scripts/components/favorites.js" defer></script>
 <script src="scripts/components/visitors.js?v=showcase" defer></script>
-<script src="scripts/pages/drawing.js?v=layers-left" defer></script>
+<script src="scripts/pages/drawing.js?v=shortcuts" defer></script>
 <script src="scripts/components/community.js" defer></script>
 <script src="scripts/data/portfolio-data.js" defer></script>
 <script src="scripts/data/notebook-data.js" defer></script>
@@ -211,14 +211,45 @@
           <h2 class="window-head">DRAW SOMETHING</h2>
           <div class="window-body">
             <div class="drawing-editor">
+              <div class="drawing-toolbar">
+                <div class="drawing-buttons" role="group" aria-label="Tools">
+                  <button class="aero-button" data-tool="brush" aria-pressed="true" aria-label="Pencil">
+                    <img src="assets/images/site/icons/pencil.png" width="44" height="44" alt="">
+                  </button>
+                  <button class="aero-button" data-tool="fill" aria-pressed="false" aria-label="Fill">
+                    <img src="assets/images/site/icons/fill.png" width="44" height="44" alt="">
+                  </button>
+                  <button class="aero-button" data-tool="picker" aria-pressed="false" aria-label="Eyedropper">
+                    <img src="assets/images/site/icons/eyedrop.png" width="44" height="44" alt="">
+                  </button>
+                  <button class="aero-button" data-tool="eraser" aria-pressed="false" aria-label="Eraser">
+                    <img src="assets/images/site/icons/erase.png" width="44" height="44" alt="">
+                  </button>
+                  <button class="aero-button" type="button" data-tool="wand" aria-pressed="false" aria-label="Magic wand" title="Magic wand">
+                    <img src="assets/images/site/icons/wand.png" width="32" height="32" alt="">
+                  </button>
+                  <button class="aero-button" type="button" data-tool="rectangle" aria-pressed="false" aria-label="Rectangle select" title="Rectangle select">
+                    <img src="assets/images/site/icons/selectrectangle.png" width="32" height="32" alt="">
+                  </button>
+                  <button class="aero-button" type="button" data-tool="lasso" aria-pressed="false" aria-label="Lasso select" title="Lasso select">
+                    <img src="assets/images/site/icons/lasso.png" width="32" height="32" alt="">
+                  </button>
+                  <button class="aero-button" type="button" data-flip aria-pressed="false" aria-label="Flip canvas horizontally">
+                    <img src="assets/images/site/icons/fliphorizontal.png" width="32" height="32" alt="">
+                  </button>
+                </div>
+                <div class="drawing-quick-colors" role="group" aria-label="Quick colors"></div>
+                <button class="aero-button" type="button" data-deselect hidden title="Ctrl + D">Deselect</button>
+              </div>
               <div class="drawing-frame">
                 <canvas width="192" height="96" tabindex="0" aria-label="Drawing canvas"
-                        aria-keyshortcuts="Control+Z Control+Y"></canvas>
+                        aria-keyshortcuts="Control+Z Control+Y Control+Shift+Z Control+D Control+S"></canvas>
+                <canvas class="selection-outline" aria-hidden="true" hidden></canvas>
                 <canvas class="brush-outline" aria-hidden="true" hidden></canvas>
               </div>
               <section class="layer-panel" aria-label="Layers">
                 <div class="layer-header">
-                  <b>Layers</b>
+                  <b title="Ctrl + click to select multiple layers">Layers</b>
                   <button class="aero-button" type="button" data-add-layer title="Add layer" aria-label="Add layer">
                     <img src="assets/images/site/icons/newlayer.png" width="22" height="22" alt="">
                   </button>
@@ -232,21 +263,6 @@
                 <div class="layer-list"></div>
               </section>
               <div class="drawing-tools">
-                <div class="drawing-buttons drawing-toolbar" role="group" aria-label="Tools">
-                  <button class="aero-button" data-tool="brush" aria-pressed="true" aria-label="Pencil">
-                    <img src="assets/images/site/icons/pencil.png" width="44" height="44" alt="">
-                  </button>
-                  <button class="aero-button" data-tool="fill" aria-pressed="false" aria-label="Fill">
-                    <img src="assets/images/site/icons/fill.png" width="44" height="44" alt="">
-                  </button>
-                  <button class="aero-button" data-tool="picker" aria-pressed="false" aria-label="Eyedropper">
-                    <img src="assets/images/site/icons/eyedrop.png" width="44" height="44" alt="">
-                  </button>
-                  <button class="aero-button" data-tool="eraser" aria-pressed="false" aria-label="Eraser">
-                    <img src="assets/images/site/icons/erase.png" width="44" height="44" alt="">
-                  </button>
-                  <div class="drawing-quick-colors" role="group" aria-label="Quick colors"></div>
-                </div>
                 <div class="drawing-buttons brush-settings">
                   <label>Size <input type="range" min="1" max="24" value="3" aria-label="Brush size"> <output>3</output></label>
                   <select aria-label="Brush shape"><option value="circle">Round</option><option value="square">Square</option></select>
@@ -269,8 +285,18 @@
       </div>
       <dialog class="window drawing-dialog" aria-label="Enlarged drawing">
         <div class="window-head">DRAW SOMETHING
+          <button class="aero-button drawing-help" type="button" aria-label="Keyboard shortcuts" aria-haspopup="dialog" title="Keyboard shortcuts (?)">
+            <img src="assets/images/site/icons/information.png" width="22" height="22" alt="">
+          </button>
           <button class="aero-button drawing-close" type="button">Close</button>
         </div>
+      </dialog>
+      <dialog class="window shortcut-dialog" aria-labelledby="shortcut-title">
+        <div class="window-head">
+          <h2 id="shortcut-title">KEYBOARD SHORTCUTS</h2>
+          <button type="button" class="aero-button" autofocus>Close</button>
+        </div>
+        <dl class="shortcut-list"></dl>
       </dialog>
       <section class="window showcase" id="visitor-showcase" aria-label="VISITOR GALLERY SHOWCASE">
         <h2 class="window-head">VISITOR GALLERY</h2>
