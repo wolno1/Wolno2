@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="styles/components/community.css">
 <link rel="stylesheet" href="styles/components/favorites.css">
 <link rel="stylesheet" href="styles/pages/home.css?v=showcase2">
-<link rel="stylesheet" href="styles/components/visitors.css?v=touch-controls">
+<link rel="stylesheet" href="styles/components/visitors.css?v=palette-strip">
 <script src="scripts/components/navigation.js" defer></script>
 <script src="scripts/components/external-links.js" defer></script>
 <script src="scripts/components/cursor.js" defer></script>
@@ -25,7 +25,7 @@
 <script src="scripts/components/paysites.js" defer></script>
 <script src="scripts/components/favorites.js" defer></script>
 <script src="scripts/components/visitors.js?v=showcase" defer></script>
-<script src="scripts/pages/drawing.js?v=touch" defer></script>
+<script src="scripts/pages/drawing.js?v=palette-strip" defer></script>
 <script src="scripts/components/community.js" defer></script>
 <script src="scripts/data/portfolio-data.js" defer></script>
 <script src="scripts/data/notebook-data.js" defer></script>
@@ -279,7 +279,7 @@
                   <button type="button" class="aero-button touch-control" data-larger aria-label="Larger brush">+</button>
                   <select aria-label="Brush shape"><option value="circle">Round</option><option value="square">Square</option></select>
                 </div>
-                <div class="drawing-palette" id="drawing-palette" aria-label="Inu-sual palette"></div>
+                <div class="drawing-palette" id="drawing-palette" role="group" aria-label="Inu-sual palette"></div>
               </div>
               <button class="aero-button" data-expand>Enlarge for more tools &amp; colors</button>
               <div class="drawing-buttons drawing-actions">
@@ -309,7 +309,7 @@
           <button type="button" class="aero-button" autofocus>Close</button>
         </div>
         <dl class="shortcut-list"></dl>
-        <p class="touch-hint">Pinch to zoom. Drag with two fingers to pan. Tap the zoom percentage to reset.</p>
+        <p class="touch-hint">Swipe across the palette for more colors. Pinch to zoom. Drag with two fingers to pan. Tap the zoom percentage to reset.</p>
       </dialog>
       <section class="window showcase" id="visitor-showcase" aria-label="VISITOR GALLERY SHOWCASE">
         <h2 class="window-head">VISITOR GALLERY</h2>

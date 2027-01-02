@@ -403,7 +403,19 @@ window.wolnoDrawing = (() => {
     for (const swatch of editor.querySelectorAll('[data-color]')) {
       swatch.setAttribute('aria-pressed', String(Number(swatch.dataset.color) === color));
     }
+    revealColor();
     if (tool !== 'fill') selectTool('brush');
+  }
+
+  function revealColor() {
+    if (!dialog.open || swatches.scrollWidth <= swatches.clientWidth) return;
+    const selected = swatches.querySelector('[aria-pressed="true"]');
+    if (!selected) return;
+    const strip = swatches.getBoundingClientRect();
+    const button = selected.getBoundingClientRect();
+    if (button.left < strip.left + 4 || button.right > strip.right - 4) {
+      swatches.scrollLeft += (button.left + button.right - strip.left - strip.right) / 2;
+    }
   }
 
   function addGroup(indices, group = document.createElement('div')) {
@@ -824,6 +836,7 @@ window.wolnoDrawing = (() => {
   expand.onclick = () => {
     dialog.append(editor);
     dialog.showModal();
+    revealColor();
   };
   dialog.querySelector('.drawing-close').onclick = () => dialog.close();
   dialog.onclose = () => {

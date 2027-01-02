@@ -231,8 +231,6 @@
   .drawing-dialog .drawing-toolbar .drawing-buttons { flex-wrap: wrap; gap: 5px; }
   .drawing-dialog .drawing-toolbar .drawing-buttons button { min-width: 44px; }
   .drawing-dialog .drawing-quick-colors button { width: 40px; min-height: 40px; }
-  .drawing-dialog .drawing-palette { width: min(100%, 400px); gap: 8px 14px; }
-  .drawing-dialog .drawing-palette button { min-height: 0; }
   .drawing-dialog .brush-settings input { width: clamp(95px, 30vw, 165px); height: 36px; }
   .drawing-dialog .brush-settings select { min-height: 44px; }
   .drawing-dialog .brush-settings button { min-width: 44px; font-size: 18px; }
@@ -242,6 +240,34 @@
   .drawing-dialog .layer-header button { min-width: 38px; }
   .drawing-dialog .layer-header [data-multi] { flex: 1 0 auto; }
   .drawing-dialog .layer-list { max-height: 140px; }
+}
+@media (pointer: coarse) {
+  .drawing-dialog .drawing-palette {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    gap: 14px;
+    padding: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) #101014;
+    background: #101014;
+    border: 1px inset var(--line);
+  }
+  .drawing-dialog .drawing-palette > div { flex: none; gap: 4px; }
+  .drawing-dialog .drawing-palette button,
+  .drawing-dialog .drawing-palette > div:last-child button {
+    width: 38px;
+    min-height: 0;
+    height: 38px;
+    flex: none;
+  }
+}
+@media (min-width: 860px) and (pointer: coarse) {
+  .drawing-dialog .drawing-tools { display: contents; }
+  .drawing-dialog .brush-settings { grid-column: 3; grid-row: 2; align-self: end; }
+  .drawing-dialog .drawing-palette { grid-column: 1 / -1; grid-row: 4; }
 }
 @media (min-width: 860px) {
   .touch-controls [data-layers] { display: none; }
